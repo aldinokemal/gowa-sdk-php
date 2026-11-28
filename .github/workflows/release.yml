@@ -7,6 +7,7 @@ on:
       - .github/workflows/release.yml
       - .github/scripts/**
       - composer.json
+      - OPENAPI-VERSION
       - README.md
   repository_dispatch:
     types: [gowa-release]
@@ -40,9 +41,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     outputs:
-      tag: ${{ steps.input.outputs.tag }}
+      tag: ${{ steps.source.outputs.tag }}
       source_sha: ${{ steps.source.outputs.sha }}
       already_published: ${{ steps.source.outputs.already_published }}
+      skip_release: ${{ steps.source.outputs.skip_release }}
     defaults:
       run:
         shell: bash
@@ -104,24 +106,40 @@ jobs:
           fi
           echo "sha=$source_sha" >> "$GITHUB_OUTPUT"
 
-          if [[ "$PUBLISH" == true ]] && git show-ref --verify --quiet "refs/tags/$GOWA_TAG"; then
-            tagged_sha="$(git log -1 --format='%(trailers:key=GOWA-Upstream-Commit,valueonly)' "refs/tags/$GOWA_TAG")"
-            if [[ "$tagged_sha" != "$source_sha" ]]; then
-              echo "::error::SDK tag $GOWA_TAG already exists with different release provenance."
+          version=$(ruby .github/scripts/openapi-version.rb gowa-source/docs/openapi.yaml)
+          sdk_tag="v$version"
+          echo "SDK_TAG=$sdk_tag" >> "$GITHUB_ENV"
+          echo "tag=$sdk_tag" >> "$GITHUB_OUTPUT"
+
+          if [[ "$PUBLISH" == true ]]; then
+            current=$(cat OPENAPI-VERSION)
+            if [[ "$(printf '%s\n' "$version" "$current" | sort -V | tail -n1)" == "$current" ]]; then
+              if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]] &&
+                 git show-ref --verify --quiet "refs/tags/$sdk_tag" &&
+                 [[ "$(git log -1 --format='%(trailers:key=GOWA-OpenAPI-Version,valueonly)' "refs/tags/$sdk_tag")" == "$version" ]] &&
+                 [[ "$(git log -1 --format='%(trailers:key=GOWA-Upstream-Commit,valueonly)' "refs/tags/$sdk_tag")" == "$source_sha" ]]; then
+                echo "already_published=true" >> "$GITHUB_OUTPUT"
+              else
+                echo "OpenAPI $version is already covered by the SDK at OpenAPI $current."
+                echo "skip_release=true" >> "$GITHUB_OUTPUT"
+              fi
+              exit 0
+            fi
+            if git show-ref --verify --quiet "refs/tags/$sdk_tag"; then
+              echo "::error::SDK tag $sdk_tag already exists. Use a new OpenAPI version."
               exit 1
             fi
-            echo "already_published=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Set up Java
-        if: steps.source.outputs.already_published != 'true'
+        if: steps.source.outputs.already_published != 'true' && steps.source.outputs.skip_release != 'true'
         uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Set up PHP and Composer
-        if: steps.source.outputs.already_published != 'true'
+        if: steps.source.outputs.already_published != 'true' && steps.source.outputs.skip_release != 'true'
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.1'
@@ -130,7 +148,7 @@ jobs:
           coverage: none
 
       - name: Generate the PHP SDK
-        if: steps.source.outputs.already_published != 'true'
+        if: steps.source.outputs.already_published != 'true' && steps.source.outputs.skip_release != 'true'
         run: |
           generator_version=7.27.0
           generator_sha256=db9c4b738727698748746144394cb7ee96512fe50166555baaeeca9311ee1dba
@@ -149,20 +167,20 @@ jobs:
           php .github/scripts/fix-send-multipart.php "$generated"
 
       - name: Verify the PHP SDK
-        if: steps.source.outputs.already_published != 'true'
+        if: steps.source.outputs.already_published != 'true' && steps.source.outputs.skip_release != 'true'
         run: |
           generated="$RUNNER_TEMP/generated-php"
           find "$generated/lib" -name '*.php' -print0 | xargs -0 -n1 php -l > "$RUNNER_TEMP/php-lint.log" || {
             cat "$RUNNER_TEMP/php-lint.log"
             exit 1
           }
-          export COMPOSER_ROOT_VERSION=${GOWA_TAG#v}
+          export COMPOSER_ROOT_VERSION=${SDK_TAG#v}
           composer --working-dir="$generated" validate --strict
           composer --working-dir="$generated" install --no-dev --no-interaction --prefer-source --no-progress --no-plugins --no-scripts
           php .github/scripts/smoke.php "$generated"
 
       - name: Save verified SDK sources
-        if: env.PUBLISH == 'true' && steps.source.outputs.already_published != 'true'
+        if: env.PUBLISH == 'true' && steps.source.outputs.already_published != 'true' && steps.source.outputs.skip_release != 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: generated-php
@@ -177,14 +195,14 @@ jobs:
           retention-days: 3
 
   publish:
-    if: github.event_name == 'repository_dispatch' || inputs.publish
+    if: needs.generate.outputs.skip_release != 'true' && (github.event_name == 'repository_dispatch' || inputs.publish)
     needs: generate
     permissions:
       contents: write
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
-      GOWA_TAG: ${{ needs.generate.outputs.tag }}
+      SDK_TAG: ${{ needs.generate.outputs.tag }}
     defaults:
       run:
         shell: bash
@@ -237,17 +255,14 @@ jobs:
           sed -n '/^## API Endpoints/,$p' "$generated/README.md" >> "$RUNNER_TEMP/README.md"
           cp "$RUNNER_TEMP/README.md" README.md
 
-          git add -- composer.json phpunit.xml.dist README.md lib docs test
+          printf '%s\n' "${SDK_TAG#v}" > OPENAPI-VERSION
+          git add -- composer.json phpunit.xml.dist README.md OPENAPI-VERSION lib docs test
           git -c user.name='github-actions[bot]' \
             -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-            commit --allow-empty -m "Generate PHP SDK for GOWA $GOWA_TAG" \
-            -m "GOWA-Upstream-Commit: $SOURCE_SHA"
+            commit -m "Release PHP SDK for OpenAPI ${SDK_TAG#v}" \
+            -m "$(printf 'GOWA-Upstream-Commit: %s\nGOWA-OpenAPI-Version: %s' "$SOURCE_SHA" "${SDK_TAG#v}")"
 
-          latest_tag="$(git tag --list | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n1 || true)"
-          refspecs=("HEAD:refs/tags/$GOWA_TAG")
-          if [[ "$(printf '%s\n' "$latest_tag" "$GOWA_TAG" | sort -V | tail -n1)" == "$GOWA_TAG" ]]; then
-            refspecs+=("HEAD:refs/heads/$DEFAULT_BRANCH")
-          fi
+          refspecs=("HEAD:refs/tags/$SDK_TAG" "HEAD:refs/heads/$DEFAULT_BRANCH")
           auth="$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
           echo "::add-mask::$auth"
           git -c "http.https://github.com/.extraheader=Authorization: Basic $auth" \
@@ -270,20 +285,20 @@ jobs:
       - name: Verify Packagist indexed the version
         if: steps.packagist.outputs.automatic == 'true'
         run: |
-          sdk_commit="$(git rev-parse --verify "refs/tags/$GOWA_TAG^{commit}" 2>/dev/null || git rev-parse HEAD)"
+          sdk_commit="$(git rev-parse --verify "refs/tags/$SDK_TAG^{commit}" 2>/dev/null || git rev-parse HEAD)"
           for attempt in {1..18}; do
             if curl --fail --silent --show-error "https://repo.packagist.org/p2/$COMPOSER_PACKAGE.json" |
-                jq -e --arg package "$COMPOSER_PACKAGE" --arg version "${GOWA_TAG#v}" --arg commit "$sdk_commit" \
+                jq -e --arg package "$COMPOSER_PACKAGE" --arg version "${SDK_TAG#v}" --arg commit "$sdk_commit" \
                   'any(.packages[$package][]?; (.version | ltrimstr("v")) == $version and .source.reference == $commit)' >/dev/null; then
-              echo "Composer can install $COMPOSER_PACKAGE $GOWA_TAG at $sdk_commit."
+              echo "Composer can install $COMPOSER_PACKAGE $SDK_TAG at $sdk_commit."
               exit 0
             fi
             sleep 10
           done
-          echo "::error::Packagist has not indexed $COMPOSER_PACKAGE $GOWA_TAG. Rerun this workflow to request indexing again."
+          echo "::error::Packagist has not indexed $COMPOSER_PACKAGE $SDK_TAG. Rerun this workflow to request indexing again."
           exit 1
 
       - name: Report manual Packagist indexing
         if: steps.packagist.outputs.automatic == 'false'
         run: |
-          echo "::warning::Packagist automation is unconfigured. Select Update on https://packagist.org/packages/$COMPOSER_PACKAGE to index $GOWA_TAG."
+          echo "::warning::Packagist automation is unconfigured. Select Update on https://packagist.org/packages/$COMPOSER_PACKAGE to index $SDK_TAG."

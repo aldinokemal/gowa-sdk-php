@@ -16,7 +16,7 @@ PHP 8.1 and later.
 
 ### Composer
 
-Install the SDK with [Composer](https://getcomposer.org/). Use the SDK version that matches your GOWA server release.
+Install the SDK with [Composer](https://getcomposer.org/). For new SDK releases, select the version matching your server's OpenAPI `info.version`. The legacy package `9.11.0` contains OpenAPI `9.7.0`. Pin new OpenAPI-based versions explicitly while their numbers sort below `9.11.0`.
 
 ```bash
 composer require aldinokemal/gowa-sdk-php
@@ -67,7 +67,10 @@ try {
 
 ## Releasing
 
-The [Release PHP SDK workflow](.github/workflows/release.yml) regenerates the Composer package from the OpenAPI file in a published GOWA tag. It verifies the source commit, lints PHP, installs the runtime dependencies, and checks generated requests locally. The SDK's Git tag matches the GOWA tag. Packagist reads the version from that tag.
+The [Release PHP SDK workflow](.github/workflows/release.yml) regenerates the Composer package from the OpenAPI file in a published GOWA tag. It verifies the source commit, lints PHP, installs the runtime dependencies, and checks generated requests locally. The SDK Git tag follows `info.version`, and Packagist reads the Composer
+version from that tag. The generated commit records which GOWA source was used.
+A GOWA release that uses an already covered OpenAPI version skips publication.
+If an OpenAPI version collides with a legacy tag, advance it to an unused version.
 
 The GitHub workflow needs permission to update the default branch and create tags. To enable automatic indexing, set both `PACKAGIST_USERNAME` and `PACKAGIST_API_TOKEN` in the SDK repository's Actions secrets using a Packagist maintainer account and its SAFE API token. If automatic indexing fails, rerun the same tag to retry. With both secrets unset, the workflow creates the Git tag and a maintainer can select **Update** on the [Packagist package page](https://packagist.org/packages/aldinokemal/gowa-sdk-php) to index it.
 
