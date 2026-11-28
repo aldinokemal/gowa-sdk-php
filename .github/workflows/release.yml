@@ -1,0 +1,270 @@
+name: Release PHP SDK
+run-name: PHP SDK ${{ inputs.tag || github.event.client_payload.tag || 'validation' }}
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - .github/scripts/**
+      - composer.json
+      - README.md
+  repository_dispatch:
+    types: [gowa-release]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published GOWA release tag (vX.Y.Z)
+        required: true
+        type: string
+      publish:
+        description: Publish the verified SDK to Packagist
+        default: false
+        type: boolean
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && github.ref || 'gowa-php-release' }}
+  queue: max
+
+permissions:
+  contents: read
+
+env:
+  GOWA_REPOSITORY: aldinokemal/go-whatsapp-web-multidevice
+  GOWA_TAG: ${{ inputs.tag || github.event.client_payload.tag }}
+  EXPECTED_SOURCE_SHA: ${{ github.event.client_payload.sha }}
+  PUBLISH: ${{ github.event_name == 'repository_dispatch' || inputs.publish }}
+  COMPOSER_PACKAGE: aldinokemal/gowa-sdk-php
+
+jobs:
+  generate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      tag: ${{ steps.input.outputs.tag }}
+      source_sha: ${{ steps.source.outputs.sha }}
+      already_published: ${{ steps.source.outputs.already_published }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Validate release inputs
+        id: input
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_REF: refs/heads/${{ github.event.repository.default_branch }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            GOWA_TAG="$(gh release view --repo "$GOWA_REPOSITORY" --json tagName --jq .tagName)"
+          fi
+          if [[ ! "$GOWA_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::Expected a stable GOWA tag in vX.Y.Z format."
+            exit 1
+          fi
+          if [[ -n "$EXPECTED_SOURCE_SHA" && ! "$EXPECTED_SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Invalid upstream commit SHA."
+            exit 1
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == repository_dispatch && -z "$EXPECTED_SOURCE_SHA" ]]; then
+            echo "::error::The repository_dispatch event requires the upstream commit SHA."
+            exit 1
+          fi
+          if [[ "$PUBLISH" == true && ( "$GITHUB_REF" != "$DEFAULT_REF" || "$GITHUB_REPOSITORY" != "$COMPOSER_PACKAGE" ) ]]; then
+            echo "::error::Publishing requires the default branch of $COMPOSER_PACKAGE."
+            exit 1
+          fi
+          gh api "repos/$GOWA_REPOSITORY/releases/tags/$GOWA_TAG" |
+            jq -e --arg tag "$GOWA_TAG" '.tag_name == $tag and .draft == false and .prerelease == false'
+          echo "GOWA_TAG=$GOWA_TAG" >> "$GITHUB_ENV"
+          echo "tag=$GOWA_TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Check out the SDK repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.PUBLISH == 'true' && github.event.repository.default_branch || github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Check out the published GOWA tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ env.GOWA_REPOSITORY }}
+          ref: refs/tags/${{ steps.input.outputs.tag }}
+          path: gowa-source
+          persist-credentials: false
+          sparse-checkout: docs/openapi.yaml
+          sparse-checkout-cone-mode: false
+
+      - name: Verify the GOWA tag and identify published SDK tags
+        id: source
+        run: |
+          source_sha="$(git -C gowa-source rev-parse HEAD)"
+          if [[ -n "$EXPECTED_SOURCE_SHA" && "$source_sha" != "$EXPECTED_SOURCE_SHA" ]]; then
+            echo "::error::GOWA tag $GOWA_TAG resolves to $source_sha, expected $EXPECTED_SOURCE_SHA."
+            exit 1
+          fi
+          echo "sha=$source_sha" >> "$GITHUB_OUTPUT"
+
+          if [[ "$PUBLISH" == true ]] && git show-ref --verify --quiet "refs/tags/$GOWA_TAG"; then
+            tagged_sha="$(git log -1 --format='%(trailers:key=GOWA-Upstream-Commit,valueonly)' "refs/tags/$GOWA_TAG")"
+            if [[ "$tagged_sha" != "$source_sha" ]]; then
+              echo "::error::SDK tag $GOWA_TAG already exists with different release provenance."
+              exit 1
+            fi
+            echo "already_published=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Java
+        if: steps.source.outputs.already_published != 'true'
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up PHP and Composer
+        if: steps.source.outputs.already_published != 'true'
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.1'
+          extensions: curl, mbstring
+          tools: composer:v2
+          coverage: none
+
+      - name: Generate and verify the PHP SDK
+        if: steps.source.outputs.already_published != 'true'
+        run: |
+          generator_version=7.27.0
+          generator_sha256=db9c4b738727698748746144394cb7ee96512fe50166555baaeeca9311ee1dba
+          generator="$RUNNER_TEMP/openapi-generator.jar"
+          generated="$RUNNER_TEMP/generated-php"
+          curl --fail --silent --show-error --retry 3 --location \
+            "https://repo.maven.apache.org/maven2/org/openapitools/openapi-generator-cli/$generator_version/openapi-generator-cli-$generator_version.jar" \
+            --output "$generator"
+          printf '%s  %s\n' "$generator_sha256" "$generator" | sha256sum --check
+
+          java -jar "$generator" generate --generator-name php --library guzzle \
+            --input-spec gowa-source/docs/openapi.yaml --output "$generated" \
+            --git-host github.com --git-user-id aldinokemal --git-repo-id gowa-sdk-php \
+            --additional-properties "invokerPackage=SdkWhatsappWebMultiDevice,packageName=SdkWhatsappWebMultiDevice,composerPackageName=$COMPOSER_PACKAGE"
+
+          php .github/scripts/fix-send-multipart.php "$generated"
+          find "$generated/lib" -name '*.php' -print0 | xargs -0 -n1 php -l > "$RUNNER_TEMP/php-lint.log" || {
+            cat "$RUNNER_TEMP/php-lint.log"
+            exit 1
+          }
+          export COMPOSER_ROOT_VERSION=${GOWA_TAG#v}
+          composer --working-dir="$generated" validate --strict
+          composer --working-dir="$generated" install --no-dev --no-interaction --prefer-source --no-progress --no-plugins --no-scripts
+          php .github/scripts/smoke.php "$generated"
+
+      - name: Save verified release files
+        if: env.PUBLISH == 'true' && steps.source.outputs.already_published != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: generated-php
+          path: |
+            ${{ runner.temp }}/generated-php/README.md
+            ${{ runner.temp }}/generated-php/composer.json
+            ${{ runner.temp }}/generated-php/phpunit.xml.dist
+            ${{ runner.temp }}/generated-php/lib
+            ${{ runner.temp }}/generated-php/docs
+            ${{ runner.temp }}/generated-php/test
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    if: github.event_name == 'repository_dispatch' || inputs.publish
+    needs: generate
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GOWA_TAG: ${{ needs.generate.outputs.tag }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out the SDK default branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Download verified release files
+        if: needs.generate.outputs.already_published != 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: generated-php
+          path: ${{ runner.temp }}/generated-php
+
+      - name: Check Packagist publishing configuration
+        env:
+          PACKAGIST_USERNAME: ${{ secrets.PACKAGIST_USERNAME }}
+          PACKAGIST_API_TOKEN: ${{ secrets.PACKAGIST_API_TOKEN }}
+        run: |
+          if [[ -z "$PACKAGIST_USERNAME" || -z "$PACKAGIST_API_TOKEN" ]]; then
+            echo "::error::Set PACKAGIST_USERNAME and PACKAGIST_API_TOKEN before publishing."
+            exit 1
+          fi
+          curl --fail --silent --show-error --retry 3 "https://packagist.org/packages/$COMPOSER_PACKAGE.json" |
+            jq -e --arg name "$COMPOSER_PACKAGE" '.package.name == $name'
+
+      - name: Publish the generated commit and immutable version tag
+        if: needs.generate.outputs.already_published != 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ needs.generate.outputs.source_sha }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          generated="$RUNNER_TEMP/generated-php"
+          for path in lib docs test; do
+            rsync -a --delete "$generated/$path/" "$path/"
+          done
+          cp "$generated/composer.json" "$generated/phpunit.xml.dist" ./
+          sed '/^## API Endpoints/,$d' README.md > "$RUNNER_TEMP/README.md"
+          sed -n '/^## API Endpoints/,$p' "$generated/README.md" >> "$RUNNER_TEMP/README.md"
+          cp "$RUNNER_TEMP/README.md" README.md
+
+          git add -- composer.json phpunit.xml.dist README.md lib docs test
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit --allow-empty -m "Generate PHP SDK for GOWA $GOWA_TAG" \
+            -m "GOWA-Upstream-Commit: $SOURCE_SHA"
+
+          latest_tag="$(git tag --list | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n1 || true)"
+          refspecs=("HEAD:refs/tags/$GOWA_TAG")
+          if [[ "$(printf '%s\n' "$latest_tag" "$GOWA_TAG" | sort -V | tail -n1)" == "$GOWA_TAG" ]]; then
+            refspecs+=("HEAD:refs/heads/$DEFAULT_BRANCH")
+          fi
+          auth="$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          git -c "http.https://github.com/.extraheader=Authorization: Basic $auth" \
+            push --atomic origin "${refspecs[@]}"
+
+      - name: Request Packagist indexing
+        env:
+          PACKAGIST_USERNAME: ${{ secrets.PACKAGIST_USERNAME }}
+          PACKAGIST_API_TOKEN: ${{ secrets.PACKAGIST_API_TOKEN }}
+        run: |
+          curl --fail --silent --show-error --retry 3 --request POST \
+            --url-query "username=$PACKAGIST_USERNAME" \
+            --url-query "apiToken=$PACKAGIST_API_TOKEN" \
+            --header 'Content-Type: application/json' \
+            --data "{\"repository\":{\"url\":\"https://github.com/$COMPOSER_PACKAGE\"}}" \
+            https://packagist.org/api/update-package |
+            jq -e '.status == "success"'
+
+      - name: Verify Packagist indexed the version
+        run: |
+          sdk_commit="$(git rev-parse --verify "refs/tags/$GOWA_TAG^{commit}" 2>/dev/null || git rev-parse HEAD)"
+          for attempt in {1..18}; do
+            if curl --fail --silent --show-error "https://packagist.org/packages/$COMPOSER_PACKAGE.json" |
+                jq -e --arg tag "$GOWA_TAG" --arg version "${GOWA_TAG#v}" --arg commit "$sdk_commit" \
+                  '(.package.versions[$tag] // .package.versions[$version]).source.reference == $commit' >/dev/null; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Packagist has not indexed $COMPOSER_PACKAGE $GOWA_TAG. Rerun this workflow to request indexing again."
+          exit 1

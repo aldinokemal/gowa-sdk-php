@@ -1,4 +1,4 @@
-# SdkWhatsappWebMultiDevice
+# GOWA PHP SDK
 
 This API is used for sending whatsapp via API.
 
@@ -16,23 +16,13 @@ PHP 8.1 and later.
 
 ### Composer
 
-To install the bindings via [Composer](https://getcomposer.org/), add the following to `composer.json`:
+Install the SDK with [Composer](https://getcomposer.org/). Use the SDK version that matches your GOWA server release.
 
-```json
-{
-  "repositories": [
-    {
-      "type": "vcs",
-      "url": "https://github.com/aldinokemal/sdk-php-whatsapp-web-multidevice.git"
-    }
-  ],
-  "require": {
-    "aldinokemal/sdk-php-whatsapp-web-multidevice": "*@dev"
-  }
-}
+```bash
+composer require aldinokemal/gowa-sdk-php
 ```
 
-Then run `composer install`
+The Composer package moved from `aldinokemal/sdk-php-whatsapp-web-multidevice`. The PHP namespace remains `SdkWhatsappWebMultiDevice`. Remove the old package requirement and any custom repository for it when migrating. Use named arguments for media send methods if your code used positional arguments with the old development package. New API options changed the generated argument order.
 
 ### Manual Installation
 
@@ -74,6 +64,16 @@ try {
 }
 
 ```
+
+## Releasing
+
+The [Release PHP SDK workflow](.github/workflows/release.yml) regenerates the Composer package from the OpenAPI file in a published GOWA tag. It verifies the source commit, lints PHP, installs the runtime dependencies, and checks generated requests locally. The SDK's Git tag matches the GOWA tag. Packagist reads the version from that tag.
+
+Submit [this repository](https://github.com/aldinokemal/gowa-sdk-php) to [Packagist](https://packagist.org/packages/submit) once after the default branch has the new Composer package name. Set `PACKAGIST_USERNAME` and `PACKAGIST_API_TOKEN` in the SDK repository's Actions secrets using a Packagist maintainer account. The publishing job needs permission to update the default branch and create tags. It requests indexing after pushing a verified tag. If indexing fails, rerun the same tag to retry the request.
+
+Pull requests that change the release files validate against the latest stable GOWA release. To validate a specific tag, start **Release PHP SDK** from **Actions**, enter a published GOWA tag, and leave **Publish the verified SDK to Packagist** disabled. Run it on the default branch with publishing enabled to backfill a version.
+
+The old [Packagist listing](https://packagist.org/packages/aldinokemal/sdk-php-whatsapp-web-multidevice) points to a development branch. The last development snapshot under that package name is [commit `d8689d1`](https://github.com/aldinokemal/gowa-sdk-php/commit/d8689d19649f5ce3de086ef70c5a2c305e6c58dd).
 
 ## API Endpoints
 
