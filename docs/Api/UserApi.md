@@ -13,9 +13,11 @@ All URIs are relative to http://localhost:3000, except if the operation defines 
 | [**userCheck()**](UserApi.md#userCheck) | **GET** /user/check | Check if user is on WhatsApp |
 | [**userInfo()**](UserApi.md#userInfo) | **GET** /user/info | User Info |
 | [**userMyContacts()**](UserApi.md#userMyContacts) | **GET** /user/my/contacts | Get list of user contacts |
+| [**userMyContactsDetailed()**](UserApi.md#userMyContactsDetailed) | **GET** /user/my/contacts/detailed | Get list of user contacts with every contact name separate |
 | [**userMyGroups()**](UserApi.md#userMyGroups) | **GET** /user/my/groups | User My List Groups |
 | [**userMyNewsletter()**](UserApi.md#userMyNewsletter) | **GET** /user/my/newsletters | User My List Groups |
 | [**userMyPrivacy()**](UserApi.md#userMyPrivacy) | **GET** /user/my/privacy | User My Privacy Setting |
+| [**userSubscribePresence()**](UserApi.md#userSubscribePresence) | **POST** /user/presence/subscribe | Subscribe to contact presence |
 
 
 ## `userAvatar()`
@@ -458,6 +460,68 @@ try {
 [[Back to Model list]](../../README.md#models)
 [[Back to README]](../../README.md)
 
+## `userMyContactsDetailed()`
+
+```php
+userMyContactsDetailed($x_device_id): \SdkWhatsappWebMultiDevice\Model\MyListContactsDetailedResponse
+```
+
+Get list of user contacts with every contact name separate
+
+Lists the person contacts in the device's contact store. Unlike `/user/my/contacts`, which returns one preferred display name, each name (`full_name`, `first_name`, `push_name`, `business_name`) is returned as stored in its own field and omitted when blank. `lid` is set only when the device's LID store maps the contact's phone-number JID. Groups, broadcast lists and newsletters are excluded. Rows are sorted by `jid`.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure HTTP basic authorization: basicAuth
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
+              ->setUsername('YOUR_USERNAME')
+              ->setPassword('YOUR_PASSWORD');
+
+
+$apiInstance = new SdkWhatsappWebMultiDevice\Api\UserApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+
+try {
+    $result = $apiInstance->userMyContactsDetailed($x_device_id);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling UserApi->userMyContactsDetailed: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+
+### Return type
+
+[**\SdkWhatsappWebMultiDevice\Model\MyListContactsDetailedResponse**](../Model/MyListContactsDetailedResponse.md)
+
+### Authorization
+
+[basicAuth](../../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
 ## `userMyGroups()`
 
 ```php
@@ -634,6 +698,70 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `userSubscribePresence()`
+
+```php
+userSubscribePresence($user_subscribe_presence_request, $x_device_id): \SdkWhatsappWebMultiDevice\Model\UserSubscribePresence200Response
+```
+
+Subscribe to contact presence
+
+Subscribe the selected logged-in device to an individual contact's online/offline updates. Updates arrive through presence webhooks. For continuous tracking, set WHATSAPP_PRESENCE_ON_CONNECT=available and WHATSAPP_PRESENCE_PULSE_ENABLED=false. Keeping the device available suppresses phone push notifications.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure HTTP basic authorization: basicAuth
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
+              ->setUsername('YOUR_USERNAME')
+              ->setPassword('YOUR_PASSWORD');
+
+
+$apiInstance = new SdkWhatsappWebMultiDevice\Api\UserApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$user_subscribe_presence_request = new \SdkWhatsappWebMultiDevice\Model\UserSubscribePresenceRequest(); // \SdkWhatsappWebMultiDevice\Model\UserSubscribePresenceRequest
+$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+
+try {
+    $result = $apiInstance->userSubscribePresence($user_subscribe_presence_request, $x_device_id);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling UserApi->userSubscribePresence: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **user_subscribe_presence_request** | [**\SdkWhatsappWebMultiDevice\Model\UserSubscribePresenceRequest**](../Model/UserSubscribePresenceRequest.md)|  | |
+| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+
+### Return type
+
+[**\SdkWhatsappWebMultiDevice\Model\UserSubscribePresence200Response**](../Model/UserSubscribePresence200Response.md)
+
+### Authorization
+
+[basicAuth](../../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
 - **Accept**: `application/json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)

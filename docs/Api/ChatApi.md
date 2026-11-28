@@ -8,9 +8,9 @@ All URIs are relative to http://localhost:3000, except if the operation defines 
 | ------------- | ------------- | ------------- |
 | [**archiveChat()**](ChatApi.md#archiveChat) | **POST** /chat/{chat_jid}/archive | Archive or unarchive a chat |
 | [**getChatMessages()**](ChatApi.md#getChatMessages) | **GET** /chat/{chat_jid}/messages | Get messages from a specific chat |
-| [**labelChat()**](ChatApi.md#labelChat) | **POST** /chat/{chat_jid}/label | Label or unlabel a chat |
 | [**listChats()**](ChatApi.md#listChats) | **GET** /chats | Get list of chats |
 | [**pinChat()**](ChatApi.md#pinChat) | **POST** /chat/{chat_jid}/pin | Pin or unpin a chat |
+| [**requestChatHistory()**](ChatApi.md#requestChatHistory) | **POST** /chat/{chat_jid}/history | Request older chat history from the phone |
 | [**setDisappearingTimer()**](ChatApi.md#setDisappearingTimer) | **POST** /chat/{chat_jid}/disappearing | Set disappearing messages timer |
 
 
@@ -43,7 +43,7 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\ChatApi(
     new GuzzleHttp\Client(),
     $config
 );
-$chat_jid = 6289685028129@s.whatsapp.net; // string | Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group)
+$chat_jid = 6289685028129@s.whatsapp.net; // string | Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group). Percent-encoded values (e.g., groupid%40g.us) are accepted.
 $x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
 $archive_chat_request = new \SdkWhatsappWebMultiDevice\Model\ArchiveChatRequest(); // \SdkWhatsappWebMultiDevice\Model\ArchiveChatRequest
 
@@ -59,7 +59,7 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **chat_jid** | **string**| Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group) | |
+| **chat_jid** | **string**| Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group). Percent-encoded values (e.g., groupid%40g.us) are accepted. | |
 | **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
 | **archive_chat_request** | [**\SdkWhatsappWebMultiDevice\Model\ArchiveChatRequest**](../Model/ArchiveChatRequest.md)|  | [optional] |
 
@@ -109,7 +109,7 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\ChatApi(
     new GuzzleHttp\Client(),
     $config
 );
-$chat_jid = 6289685028129@s.whatsapp.net; // string | Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group)
+$chat_jid = 6289685028129@s.whatsapp.net; // string | Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group). Percent-encoded values (e.g., groupid%40g.us) are accepted.
 $x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
 $limit = 50; // int | Maximum number of messages to return
 $offset = 0; // int | Number of messages to skip (for pagination)
@@ -131,7 +131,7 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **chat_jid** | **string**| Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group) | |
+| **chat_jid** | **string**| Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group). Percent-encoded values (e.g., groupid%40g.us) are accepted. | |
 | **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
 | **limit** | **int**| Maximum number of messages to return | [optional] [default to 50] |
 | **offset** | **int**| Number of messages to skip (for pagination) | [optional] [default to 0] |
@@ -152,72 +152,6 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: `application/json`
-
-[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
-[[Back to Model list]](../../README.md#models)
-[[Back to README]](../../README.md)
-
-## `labelChat()`
-
-```php
-labelChat($chat_jid, $x_device_id, $label_chat_request): \SdkWhatsappWebMultiDevice\Model\LabelChatResponse
-```
-
-Label or unlabel a chat
-
-Apply or remove a label from a chat conversation
-
-### Example
-
-```php
-<?php
-require_once(__DIR__ . '/vendor/autoload.php');
-
-
-// Configure HTTP basic authorization: basicAuth
-$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
-              ->setUsername('YOUR_USERNAME')
-              ->setPassword('YOUR_PASSWORD');
-
-
-$apiInstance = new SdkWhatsappWebMultiDevice\Api\ChatApi(
-    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
-    // This is optional, `GuzzleHttp\Client` will be used as default.
-    new GuzzleHttp\Client(),
-    $config
-);
-$chat_jid = 6289685028129@s.whatsapp.net; // string | Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group)
-$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
-$label_chat_request = new \SdkWhatsappWebMultiDevice\Model\LabelChatRequest(); // \SdkWhatsappWebMultiDevice\Model\LabelChatRequest
-
-try {
-    $result = $apiInstance->labelChat($chat_jid, $x_device_id, $label_chat_request);
-    print_r($result);
-} catch (Exception $e) {
-    echo 'Exception when calling ChatApi->labelChat: ', $e->getMessage(), PHP_EOL;
-}
-```
-
-### Parameters
-
-| Name | Type | Description  | Notes |
-| ------------- | ------------- | ------------- | ------------- |
-| **chat_jid** | **string**| Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group) | |
-| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
-| **label_chat_request** | [**\SdkWhatsappWebMultiDevice\Model\LabelChatRequest**](../Model/LabelChatRequest.md)|  | [optional] |
-
-### Return type
-
-[**\SdkWhatsappWebMultiDevice\Model\LabelChatResponse**](../Model/LabelChatResponse.md)
-
-### Authorization
-
-[basicAuth](../../README.md#basicAuth)
-
-### HTTP request headers
-
-- **Content-Type**: `application/json`
 - **Accept**: `application/json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
@@ -325,7 +259,7 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\ChatApi(
     new GuzzleHttp\Client(),
     $config
 );
-$chat_jid = 6289685028129@s.whatsapp.net; // string | Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group)
+$chat_jid = 6289685028129@s.whatsapp.net; // string | Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group). Percent-encoded values (e.g., groupid%40g.us) are accepted.
 $x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
 $pin_chat_request = new \SdkWhatsappWebMultiDevice\Model\PinChatRequest(); // \SdkWhatsappWebMultiDevice\Model\PinChatRequest
 
@@ -341,13 +275,79 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **chat_jid** | **string**| Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group) | |
+| **chat_jid** | **string**| Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group). Percent-encoded values (e.g., groupid%40g.us) are accepted. | |
 | **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
 | **pin_chat_request** | [**\SdkWhatsappWebMultiDevice\Model\PinChatRequest**](../Model/PinChatRequest.md)|  | [optional] |
 
 ### Return type
 
 [**\SdkWhatsappWebMultiDevice\Model\PinChatResponse**](../Model/PinChatResponse.md)
+
+### Authorization
+
+[basicAuth](../../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `requestChatHistory()`
+
+```php
+requestChatHistory($chat_jid, $x_device_id, $request_chat_history_request): \SdkWhatsappWebMultiDevice\Model\RequestChatHistoryResponse
+```
+
+Request older chat history from the phone
+
+Asks the phone for older messages of a chat on demand (what WhatsApp Web does when you scroll up / \"load older messages\"). The request is anchored at the oldest message currently stored locally for that chat, so the chat must already have at least one stored message. The phone answers asynchronously with a history sync event that gets persisted into chat storage; this endpoint only confirms the request was sent, it does not return the older messages directly.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure HTTP basic authorization: basicAuth
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
+              ->setUsername('YOUR_USERNAME')
+              ->setPassword('YOUR_PASSWORD');
+
+
+$apiInstance = new SdkWhatsappWebMultiDevice\Api\ChatApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$chat_jid = 6289685028129@s.whatsapp.net; // string | Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group). Percent-encoded values (e.g., groupid%40g.us) are accepted.
+$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+$request_chat_history_request = new \SdkWhatsappWebMultiDevice\Model\RequestChatHistoryRequest(); // \SdkWhatsappWebMultiDevice\Model\RequestChatHistoryRequest
+
+try {
+    $result = $apiInstance->requestChatHistory($chat_jid, $x_device_id, $request_chat_history_request);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling ChatApi->requestChatHistory: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **chat_jid** | **string**| Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group). Percent-encoded values (e.g., groupid%40g.us) are accepted. | |
+| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+| **request_chat_history_request** | [**\SdkWhatsappWebMultiDevice\Model\RequestChatHistoryRequest**](../Model/RequestChatHistoryRequest.md)|  | [optional] |
+
+### Return type
+
+[**\SdkWhatsappWebMultiDevice\Model\RequestChatHistoryResponse**](../Model/RequestChatHistoryResponse.md)
 
 ### Authorization
 
@@ -391,7 +391,7 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\ChatApi(
     new GuzzleHttp\Client(),
     $config
 );
-$chat_jid = 6289685028129@s.whatsapp.net; // string | Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group)
+$chat_jid = 6289685028129@s.whatsapp.net; // string | Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group). Percent-encoded values (e.g., groupid%40g.us) are accepted.
 $x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
 $set_disappearing_timer_request = new \SdkWhatsappWebMultiDevice\Model\SetDisappearingTimerRequest(); // \SdkWhatsappWebMultiDevice\Model\SetDisappearingTimerRequest
 
@@ -407,7 +407,7 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **chat_jid** | **string**| Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group) | |
+| **chat_jid** | **string**| Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group). Percent-encoded values (e.g., groupid%40g.us) are accepted. | |
 | **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
 | **set_disappearing_timer_request** | [**\SdkWhatsappWebMultiDevice\Model\SetDisappearingTimerRequest**](../Model/SetDisappearingTimerRequest.md)|  | [optional] |
 

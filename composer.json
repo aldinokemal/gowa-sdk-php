@@ -1,6 +1,6 @@
 {
     "name": "aldinokemal/gowa-sdk-php",
-    "description": "This API is used for sending whatsapp via API.  Device scoping: - Send `X-Device-Id` on all device-scoped REST calls. - WebSocket: connect to `/ws?device_id=<id>`.",
+    "description": "This API is used for sending whatsapp via API.  The web dashboard is a separate project (gowa-ui); the server downloads its latest release asset and serves it at `/` (or returns a JSON banner when APP_UI_ENABLED=false).  Device scoping: - Send `X-Device-Id` on all device-scoped REST calls. - WebSocket: connect to `/ws?device_id=<id>`. - WebSocket auth (when basic auth is enabled): browsers cannot set an   Authorization header on WebSocket connections, so also pass   `&authorization=<base64(user:pass)>` in the query string. Use TLS in   production since the credential is visible in the URL.",
     "keywords": [
         "openapitools",
         "openapi-generator",
@@ -23,8 +23,9 @@
         "ext-curl": "*",
         "ext-json": "*",
         "ext-mbstring": "*",
-        "guzzlehttp/guzzle": "^7.3",
-        "guzzlehttp/psr7": "^1.7 || ^2.0"
+        "guzzlehttp/guzzle": "^7.3 || ^8.0",
+        "guzzlehttp/psr7": "^1.7 || ^2.0 || ^3.0",
+        "psr/http-client": "^1.0"
     },
     "require-dev": {
         "phpunit/phpunit": "^8.0 || ^9.0",

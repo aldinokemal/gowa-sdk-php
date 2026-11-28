@@ -9,12 +9,14 @@ All URIs are relative to http://localhost:3000, except if the operation defines 
 | [**addDevice()**](DeviceApi.md#addDevice) | **POST** /devices | Add a new device |
 | [**getDevice()**](DeviceApi.md#getDevice) | **GET** /devices/{device_id} | Get device info |
 | [**getDeviceStatus()**](DeviceApi.md#getDeviceStatus) | **GET** /devices/{device_id}/status | Get device connection status |
+| [**getDeviceWebhook()**](DeviceApi.md#getDeviceWebhook) | **GET** /devices/{device_id}/webhook | Get device webhook configuration |
 | [**listDevices()**](DeviceApi.md#listDevices) | **GET** /devices | List all devices |
-| [**loginDevice()**](DeviceApi.md#loginDevice) | **GET** /devices/{device_id}/login | Login device with QR code |
-| [**loginDeviceWithCode()**](DeviceApi.md#loginDeviceWithCode) | **POST** /devices/{device_id}/login/code | Login device with pairing code |
+| [**loginDevice()**](DeviceApi.md#loginDevice) | **GET** /devices/{device_id}/login | Login a device with QR code |
+| [**loginDeviceWithCode()**](DeviceApi.md#loginDeviceWithCode) | **POST** /devices/{device_id}/login/code | Login a device with pairing code |
 | [**logoutDevice()**](DeviceApi.md#logoutDevice) | **POST** /devices/{device_id}/logout | Logout device |
 | [**reconnectDevice()**](DeviceApi.md#reconnectDevice) | **POST** /devices/{device_id}/reconnect | Reconnect device |
 | [**removeDevice()**](DeviceApi.md#removeDevice) | **DELETE** /devices/{device_id} | Remove a device |
+| [**updateDeviceWebhook()**](DeviceApi.md#updateDeviceWebhook) | **PATCH** /devices/{device_id}/webhook | Set device webhook configuration |
 
 
 ## `addDevice()`
@@ -203,6 +205,68 @@ try {
 [[Back to Model list]](../../README.md#models)
 [[Back to README]](../../README.md)
 
+## `getDeviceWebhook()`
+
+```php
+getDeviceWebhook($device_id): \SdkWhatsappWebMultiDevice\Model\GetDeviceWebhook200Response
+```
+
+Get device webhook configuration
+
+Get the webhook configuration for a specific device. Returns empty values if no device-specific webhook is set.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure HTTP basic authorization: basicAuth
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
+              ->setUsername('YOUR_USERNAME')
+              ->setPassword('YOUR_PASSWORD');
+
+
+$apiInstance = new SdkWhatsappWebMultiDevice\Api\DeviceApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$device_id = 'device_id_example'; // string | Device ID
+
+try {
+    $result = $apiInstance->getDeviceWebhook($device_id);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling DeviceApi->getDeviceWebhook: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **device_id** | **string**| Device ID | |
+
+### Return type
+
+[**\SdkWhatsappWebMultiDevice\Model\GetDeviceWebhook200Response**](../Model/GetDeviceWebhook200Response.md)
+
+### Authorization
+
+[basicAuth](../../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
 ## `listDevices()`
 
 ```php
@@ -265,12 +329,12 @@ This endpoint does not need any parameter.
 ## `loginDevice()`
 
 ```php
-loginDevice($device_id): \SdkWhatsappWebMultiDevice\Model\LoginResponse
+loginDevice($device_id): \SdkWhatsappWebMultiDevice\Model\DeviceLoginResponse
 ```
 
-Login device with QR code
+Login a device with QR code
 
-Initiate QR code login for a specific device
+Start QR pairing for a specific device slot and return a link to the QR image to scan. Equivalent to `GET /app/login` with `X-Device-Id: <device_id>`, with the device taken from the path instead.
 
 ### Example
 
@@ -309,7 +373,7 @@ try {
 
 ### Return type
 
-[**\SdkWhatsappWebMultiDevice\Model\LoginResponse**](../Model/LoginResponse.md)
+[**\SdkWhatsappWebMultiDevice\Model\DeviceLoginResponse**](../Model/DeviceLoginResponse.md)
 
 ### Authorization
 
@@ -327,12 +391,12 @@ try {
 ## `loginDeviceWithCode()`
 
 ```php
-loginDeviceWithCode($device_id, $phone): \SdkWhatsappWebMultiDevice\Model\LoginWithCodeResponse
+loginDeviceWithCode($device_id, $phone): \SdkWhatsappWebMultiDevice\Model\DeviceLoginWithCodeResponse
 ```
 
-Login device with pairing code
+Login a device with pairing code
 
-Initiate pairing code login for a specific device
+Start pairing-code login for a specific device slot and return the code to enter on the phone. Equivalent to `GET /app/login-with-code` with `X-Device-Id: <device_id>`, with the device taken from the path instead.
 
 ### Example
 
@@ -373,7 +437,7 @@ try {
 
 ### Return type
 
-[**\SdkWhatsappWebMultiDevice\Model\LoginWithCodeResponse**](../Model/LoginWithCodeResponse.md)
+[**\SdkWhatsappWebMultiDevice\Model\DeviceLoginWithCodeResponse**](../Model/DeviceLoginWithCodeResponse.md)
 
 ### Authorization
 
@@ -396,7 +460,7 @@ logoutDevice($device_id): \SdkWhatsappWebMultiDevice\Model\GenericResponse
 
 Logout device
 
-Logout a specific device from WhatsApp and remove its session
+Logs a specific device out of WhatsApp and clears its session, but keeps the device slot (id and display name) so it can be re-paired under the same id. To remove the slot entirely, use DELETE /devices/{device_id}.
 
 ### Example
 
@@ -520,7 +584,7 @@ removeDevice($device_id): \SdkWhatsappWebMultiDevice\Model\GenericResponse
 
 Remove a device
 
-Remove a device from the server (does not logout from WhatsApp)
+Remove a device slot from the server. This also logs it out of WhatsApp and clears its session and chat data. To log out while keeping the slot, use the logout endpoint instead.
 
 ### Example
 
@@ -568,6 +632,70 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `updateDeviceWebhook()`
+
+```php
+updateDeviceWebhook($device_id, $update_device_webhook_request): \SdkWhatsappWebMultiDevice\Model\UpdateDeviceWebhook200Response
+```
+
+Set device webhook configuration
+
+Set a custom webhook configuration for a specific device. When set, webhook events for this device will be sent to this URL instead of the global webhook URL. Device-level `webhook_secret`, `webhook_events`, and `webhook_insecure_skip_verify` override the global webhook settings for this device.  Set to empty string to clear and use the global webhook.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure HTTP basic authorization: basicAuth
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
+              ->setUsername('YOUR_USERNAME')
+              ->setPassword('YOUR_PASSWORD');
+
+
+$apiInstance = new SdkWhatsappWebMultiDevice\Api\DeviceApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$device_id = 'device_id_example'; // string | Device ID
+$update_device_webhook_request = new \SdkWhatsappWebMultiDevice\Model\UpdateDeviceWebhookRequest(); // \SdkWhatsappWebMultiDevice\Model\UpdateDeviceWebhookRequest
+
+try {
+    $result = $apiInstance->updateDeviceWebhook($device_id, $update_device_webhook_request);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling DeviceApi->updateDeviceWebhook: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **device_id** | **string**| Device ID | |
+| **update_device_webhook_request** | [**\SdkWhatsappWebMultiDevice\Model\UpdateDeviceWebhookRequest**](../Model/UpdateDeviceWebhookRequest.md)|  | |
+
+### Return type
+
+[**\SdkWhatsappWebMultiDevice\Model\UpdateDeviceWebhook200Response**](../Model/UpdateDeviceWebhook200Response.md)
+
+### Authorization
+
+[basicAuth](../../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
 - **Accept**: `application/json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)

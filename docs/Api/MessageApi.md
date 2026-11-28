@@ -8,6 +8,8 @@ All URIs are relative to http://localhost:3000, except if the operation defines 
 | ------------- | ------------- | ------------- |
 | [**deleteMessage()**](MessageApi.md#deleteMessage) | **POST** /message/{message_id}/delete | Delete Message |
 | [**downloadMessageMedia()**](MessageApi.md#downloadMessageMedia) | **GET** /message/{message_id}/download | Download media from message |
+| [**forwardMessage()**](MessageApi.md#forwardMessage) | **POST** /message/{message_id}/forward | Forward Message |
+| [**markMessagePlayed()**](MessageApi.md#markMessagePlayed) | **POST** /message/{message_id}/played | Mark an audio message as played |
 | [**reactMessage()**](MessageApi.md#reactMessage) | **POST** /message/{message_id}/reaction | Send reaction to message |
 | [**readMessage()**](MessageApi.md#readMessage) | **POST** /message/{message_id}/read | Mark as read message |
 | [**revokeMessage()**](MessageApi.md#revokeMessage) | **POST** /message/{message_id}/revoke | Revoke Message |
@@ -140,6 +142,138 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `forwardMessage()`
+
+```php
+forwardMessage($message_id, $x_device_id, $forward_message_request): \SdkWhatsappWebMultiDevice\Model\SendResponse
+```
+
+Forward Message
+
+Forward a message that exists in local chat storage to another chat by message ID. Text and standard media types (image, video, video note, audio, document, sticker) are supported. Media references are reused when possible; stale refs trigger an automatic re-upload fallback. If the source media has expired on WhatsApp's servers, the re-upload first asks the phone for the file, which needs the phone online and can take up to 30 seconds.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure HTTP basic authorization: basicAuth
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
+              ->setUsername('YOUR_USERNAME')
+              ->setPassword('YOUR_PASSWORD');
+
+
+$apiInstance = new SdkWhatsappWebMultiDevice\Api\MessageApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$message_id = 3EB0123456789ABCDEF; // string | Source message ID from chat storage
+$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+$forward_message_request = new \SdkWhatsappWebMultiDevice\Model\ForwardMessageRequest(); // \SdkWhatsappWebMultiDevice\Model\ForwardMessageRequest
+
+try {
+    $result = $apiInstance->forwardMessage($message_id, $x_device_id, $forward_message_request);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling MessageApi->forwardMessage: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **message_id** | **string**| Source message ID from chat storage | |
+| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+| **forward_message_request** | [**\SdkWhatsappWebMultiDevice\Model\ForwardMessageRequest**](../Model/ForwardMessageRequest.md)|  | [optional] |
+
+### Return type
+
+[**\SdkWhatsappWebMultiDevice\Model\SendResponse**](../Model/SendResponse.md)
+
+### Authorization
+
+[basicAuth](../../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `markMessagePlayed()`
+
+```php
+markMessagePlayed($message_id, $mark_message_played_request, $x_device_id): \SdkWhatsappWebMultiDevice\Model\SendResponse
+```
+
+Mark an audio message as played
+
+Sends WhatsApp's played receipt for an incoming audio message or voice note. The message must exist in the active device's chat storage and belong to the supplied chat.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure HTTP basic authorization: basicAuth
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
+              ->setUsername('YOUR_USERNAME')
+              ->setPassword('YOUR_PASSWORD');
+
+
+$apiInstance = new SdkWhatsappWebMultiDevice\Api\MessageApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$message_id = 'message_id_example'; // string | Message ID
+$mark_message_played_request = new \SdkWhatsappWebMultiDevice\Model\MarkMessagePlayedRequest(); // \SdkWhatsappWebMultiDevice\Model\MarkMessagePlayedRequest
+$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+
+try {
+    $result = $apiInstance->markMessagePlayed($message_id, $mark_message_played_request, $x_device_id);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling MessageApi->markMessagePlayed: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **message_id** | **string**| Message ID | |
+| **mark_message_played_request** | [**\SdkWhatsappWebMultiDevice\Model\MarkMessagePlayedRequest**](../Model/MarkMessagePlayedRequest.md)|  | |
+| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+
+### Return type
+
+[**\SdkWhatsappWebMultiDevice\Model\SendResponse**](../Model/SendResponse.md)
+
+### Authorization
+
+[basicAuth](../../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
 - **Accept**: `application/json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
@@ -281,6 +415,8 @@ revokeMessage($message_id, $x_device_id, $revoke_message_request): \SdkWhatsappW
 ```
 
 Revoke Message
+
+Revoke (delete for everyone) a message. Revokes the bot's own message by default. If the target message was sent by another user and is present in chat storage, the original sender is resolved automatically so a group-admin bot can revoke other members' messages (anti-spam use case). The WhatsApp server rejects the request if the bot is not a group admin.
 
 ### Example
 
