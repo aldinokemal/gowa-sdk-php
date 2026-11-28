@@ -24,17 +24,6 @@ composer require aldinokemal/gowa-sdk-php
 
 The Composer package moved from `aldinokemal/sdk-php-whatsapp-web-multidevice`. The PHP namespace remains `SdkWhatsappWebMultiDevice`. Remove the old package requirement and any custom repository for it when migrating. Use named arguments for media send methods if your code used positional arguments with the old development package. New API options changed the generated argument order.
 
-### npm
-
-Projects that distribute dependencies through npm can install the PHP source package and use Composer to install its PHP runtime dependencies.
-
-```bash
-npm install @aldinokemal2104/gowa-sdk-php
-composer --working-dir=node_modules/@aldinokemal2104/gowa-sdk-php install --no-dev
-```
-
-Load `node_modules/@aldinokemal2104/gowa-sdk-php/vendor/autoload.php` from PHP. For JavaScript and TypeScript, install [`@aldinokemal2104/gowa-sdk-node`](https://www.npmjs.com/package/@aldinokemal2104/gowa-sdk-node).
-
 ### Manual Installation
 
 Download the files and include `autoload.php`:
@@ -82,9 +71,7 @@ The [Release PHP SDK workflow](.github/workflows/release.yml) regenerates the Co
 
 The GitHub workflow needs permission to update the default branch and create tags. To enable automatic indexing, set both `PACKAGIST_USERNAME` and `PACKAGIST_API_TOKEN` in the SDK repository's Actions secrets using a Packagist maintainer account. If automatic indexing fails, rerun the same tag to retry. With both secrets unset, the workflow creates the Git tag and a maintainer can select **Update** on the [Packagist package page](https://packagist.org/packages/aldinokemal/gowa-sdk-php) to index it.
 
-To authorize npm publication, add a GitHub Actions [trusted publisher](https://docs.npmjs.com/trusted-publishers/) for `@aldinokemal2104/gowa-sdk-php` with owner `aldinokemal`, repository `gowa-sdk-php`, and workflow `release.yml`. Enable direct publishing. If the npm package must exist before you can configure its trusted publisher, download the `npm-tarball` artifact from a successful validation run. Publish it once from a maintainer's local npm session with `npm publish ./gowa-sdk-php.tgz --access public`, then configure trusted publishing for subsequent versions.
-
-Pull requests that change the release files validate against the latest stable GOWA release. To validate a specific tag and build the tarball, start **Release PHP SDK** from **Actions**, enter a published GOWA tag, and leave publishing disabled. Run it on the default branch with publishing enabled to backfill a version in both registries. When a Composer tag already exists, the npm build uses its verified source files.
+Pull requests that change the release files validate against the latest stable GOWA release. To validate a specific tag, start **Release PHP SDK** from **Actions**, enter a published GOWA tag, and leave publishing disabled. Enable publishing on the default branch to publish or retry a version.
 
 The old [Packagist listing](https://packagist.org/packages/aldinokemal/sdk-php-whatsapp-web-multidevice) points to a development branch. The last development snapshot under that package name is [commit `d8689d1`](https://github.com/aldinokemal/gowa-sdk-php/commit/d8689d19649f5ce3de086ef70c5a2c305e6c58dd).
 
