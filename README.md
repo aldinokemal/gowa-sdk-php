@@ -69,7 +69,7 @@ try {
 
 The [Release PHP SDK workflow](.github/workflows/release.yml) regenerates the Composer package from the OpenAPI file in a published GOWA tag. It verifies the source commit, lints PHP, installs the runtime dependencies, and checks generated requests locally. The SDK's Git tag matches the GOWA tag. Packagist reads the version from that tag.
 
-The GitHub workflow needs permission to update the default branch and create tags. To enable automatic indexing, set both `PACKAGIST_USERNAME` and `PACKAGIST_API_TOKEN` in the SDK repository's Actions secrets using a Packagist maintainer account. If automatic indexing fails, rerun the same tag to retry. With both secrets unset, the workflow creates the Git tag and a maintainer can select **Update** on the [Packagist package page](https://packagist.org/packages/aldinokemal/gowa-sdk-php) to index it.
+The GitHub workflow needs permission to update the default branch and create tags. To enable automatic indexing, set both `PACKAGIST_USERNAME` and `PACKAGIST_API_TOKEN` in the SDK repository's Actions secrets using a Packagist maintainer account and its SAFE API token. If automatic indexing fails, rerun the same tag to retry. With both secrets unset, the workflow creates the Git tag and a maintainer can select **Update** on the [Packagist package page](https://packagist.org/packages/aldinokemal/gowa-sdk-php) to index it.
 
 Pull requests that change the release files validate against the latest stable GOWA release. To validate a specific tag, start **Release PHP SDK** from **Actions**, enter a published GOWA tag, and leave publishing disabled. Enable publishing on the default branch to publish or retry a version.
 
