@@ -11,7 +11,7 @@ All URIs are relative to http://localhost:3000, except if the operation defines 
 | [**getNewsletterInfo()**](NewsletterApi.md#getNewsletterInfo) | **GET** /newsletter/info | Get newsletter (channel) metadata |
 | [**getNewsletterMessageUpdates()**](NewsletterApi.md#getNewsletterMessageUpdates) | **GET** /newsletter/message-updates | Get newsletter message counters |
 | [**getNewsletterMessages()**](NewsletterApi.md#getNewsletterMessages) | **GET** /newsletter/messages | Get latest newsletter (channel) messages |
-| [**listNewsletterLiveUpdates()**](NewsletterApi.md#listNewsletterLiveUpdates) | **GET** /newsletter/live-updates | List live updates subscriptions of the device |
+| [**listNewsletterLiveUpdates()**](NewsletterApi.md#listNewsletterLiveUpdates) | **GET** /newsletter/live-updates | List newsletter live-update subscriptions |
 | [**searchNewsletterDirectory()**](NewsletterApi.md#searchNewsletterDirectory) | **GET** /newsletter/directory | Browse or search the public channel directory |
 | [**subscribeNewsletterLiveUpdates()**](NewsletterApi.md#subscribeNewsletterLiveUpdates) | **POST** /newsletter/live-updates | Subscribe to newsletter live updates |
 | [**unfollowNewsletter()**](NewsletterApi.md#unfollowNewsletter) | **POST** /newsletter/unfollow | Unfollow newsletter |
@@ -215,12 +215,12 @@ try {
 ## `getNewsletterMessageUpdates()`
 
 ```php
-getNewsletterMessageUpdates($newsletter_id, $after, $x_device_id, $count, $since): \SdkWhatsappWebMultiDevice\Model\NewsletterMessagesResponse
+getNewsletterMessageUpdates($newsletter_id, $after, $x_device_id, $count, $since): \SdkWhatsappWebMultiDevice\Model\NewsletterMessageUpdatesResponse
 ```
 
 Get newsletter message counters
 
-Returns only the counters (forwards and reactions per emoji) of the messages after `after`, without message content. Cheaper than re-fetching messages to refresh engagement. Does not require following.
+Returns only the counters (forwards and reactions per emoji) of the messages after `after`, without message content. Cheaper than re-fetching messages to refresh engagement. Does not require following. Pass `next_after` to `after` and keep `since` unchanged across pages. Continue until an empty page.
 
 ### Example
 
@@ -242,10 +242,10 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\NewsletterApi(
     $config
 );
 $newsletter_id = 120363024512399999@newsletter; // string
-$after = 56; // int | Return updates for messages with a server ID greater than this one
+$after = 56; // int | Exclusive lower bound on message server ID. Start with a known positive server ID.
 $x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
-$count = 50; // int
-$since = 56; // int | Unix timestamp (seconds); only messages updated after it
+$count = 25; // int
+$since = 56; // int | Unix timestamp in seconds for the update filter. Keep this value fixed during traversal.
 
 try {
     $result = $apiInstance->getNewsletterMessageUpdates($newsletter_id, $after, $x_device_id, $count, $since);
@@ -260,14 +260,14 @@ try {
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
 | **newsletter_id** | **string**|  | |
-| **after** | **int**| Return updates for messages with a server ID greater than this one | |
+| **after** | **int**| Exclusive lower bound on message server ID. Start with a known positive server ID. | |
 | **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
-| **count** | **int**|  | [optional] [default to 50] |
-| **since** | **int**| Unix timestamp (seconds); only messages updated after it | [optional] |
+| **count** | **int**|  | [optional] [default to 25] |
+| **since** | **int**| Unix timestamp in seconds for the update filter. Keep this value fixed during traversal. | [optional] |
 
 ### Return type
 
-[**\SdkWhatsappWebMultiDevice\Model\NewsletterMessagesResponse**](../Model/NewsletterMessagesResponse.md)
+[**\SdkWhatsappWebMultiDevice\Model\NewsletterMessageUpdatesResponse**](../Model/NewsletterMessageUpdatesResponse.md)
 
 ### Authorization
 
@@ -290,7 +290,7 @@ getNewsletterMessages($newsletter_id, $x_device_id, $count, $before): \SdkWhatsa
 
 Get latest newsletter (channel) messages
 
-Fetches the latest messages posted in a newsletter (channel) directly from WhatsApp servers. Following the channel is not required. The server keeps roughly the last 30 days of posts; `views_count` is only reported to channel admins and is 0 otherwise.
+Fetches the latest messages posted in a newsletter (channel) directly from WhatsApp servers. Following the channel is not required. The server keeps roughly the last 30 days of posts; `views_count` is only reported to channel admins and is 0 otherwise. For older messages, use `next_before` as the next request's `before`. Continue after a short page. An empty page ends the traversal.
 
 ### Example
 
@@ -313,8 +313,8 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\NewsletterApi(
 );
 $newsletter_id = 120363024512399999@newsletter; // string
 $x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
-$count = 50; // int | Number of messages to return (default 50, max 100)
-$before = 56; // int | Fetch messages older than this message server ID, used for pagination
+$count = 25; // int | Maximum number of messages in one page.
+$before = 56; // int | Exclusive upper bound on message server ID. Omit on the first page.
 
 try {
     $result = $apiInstance->getNewsletterMessages($newsletter_id, $x_device_id, $count, $before);
@@ -330,8 +330,8 @@ try {
 | ------------- | ------------- | ------------- | ------------- |
 | **newsletter_id** | **string**|  | |
 | **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
-| **count** | **int**| Number of messages to return (default 50, max 100) | [optional] [default to 50] |
-| **before** | **int**| Fetch messages older than this message server ID, used for pagination | [optional] |
+| **count** | **int**| Maximum number of messages in one page. | [optional] [default to 25] |
+| **before** | **int**| Exclusive upper bound on message server ID. Omit on the first page. | [optional] |
 
 ### Return type
 
@@ -353,10 +353,12 @@ try {
 ## `listNewsletterLiveUpdates()`
 
 ```php
-listNewsletterLiveUpdates($x_device_id): \SdkWhatsappWebMultiDevice\Model\NewsletterLiveUpdatesListResponse
+listNewsletterLiveUpdates($x_device_id, $limit, $offset): \SdkWhatsappWebMultiDevice\Model\NewsletterLiveUpdatesListResponse
 ```
 
-List live updates subscriptions of the device
+List newsletter live-update subscriptions
+
+Returns subscriptions registered for renewal on the selected device, ordered by channel JID. A subscription remains listed while renewal is retried, even if its previous grant has expired. The total counts these registrations.
 
 ### Example
 
@@ -378,9 +380,11 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\NewsletterApi(
     $config
 );
 $x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+$limit = 0; // int | Maximum number of matching items to return. Omit it or send 0 to return every item from `offset` onwards.
+$offset = 0; // int | Number of matching items to skip.
 
 try {
-    $result = $apiInstance->listNewsletterLiveUpdates($x_device_id);
+    $result = $apiInstance->listNewsletterLiveUpdates($x_device_id, $limit, $offset);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling NewsletterApi->listNewsletterLiveUpdates: ', $e->getMessage(), PHP_EOL;
@@ -392,6 +396,8 @@ try {
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
 | **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+| **limit** | **int**| Maximum number of matching items to return. Omit it or send 0 to return every item from &#x60;offset&#x60; onwards. | [optional] [default to 0] |
+| **offset** | **int**| Number of matching items to skip. | [optional] [default to 0] |
 
 ### Return type
 
@@ -418,7 +424,7 @@ searchNewsletterDirectory($x_device_id, $view, $search_text, $country_codes, $ca
 
 Browse or search the public channel directory
 
-Mirrors the \"Find channels\" screen of the official clients. Without `search_text` it browses a `view` and requires at least one country code; with `search_text` it searches channels by name (country codes are not supported by the search). Paginate with `cursor` while `has_more` is true. Uses undocumented WhatsApp queries captured from WhatsApp Web, which may change without notice.
+Mirrors the \"Find channels\" screen of the official clients. Without `search_text` it browses a `view` and requires at least one country code; with `search_text` it searches channels by name (country codes are not supported by the search). While `has_more` is true, pass the opaque `next_cursor` back unchanged as `cursor`, preserving the device and all filters. Stop when `has_more` is false. Uses undocumented WhatsApp queries captured from WhatsApp Web, which may change without notice.
 
 ### Example
 
@@ -444,8 +450,8 @@ $view = 'RECOMMENDED'; // string
 $search_text = news; // string
 $country_codes = ["ID"]; // string[] | ISO 3166-1 alpha-2 codes, repeated or comma separated. Required when browsing a view.
 $categories = array('categories_example'); // string[]
-$limit = 20; // int
-$cursor = 'cursor_example'; // string | next_cursor from the previous page
+$limit = 25; // int
+$cursor = 'cursor_example'; // string | Opaque next_cursor from the previous page, URL-encoded as a query value.
 
 try {
     $result = $apiInstance->searchNewsletterDirectory($x_device_id, $view, $search_text, $country_codes, $categories, $limit, $cursor);
@@ -464,8 +470,8 @@ try {
 | **search_text** | **string**|  | [optional] |
 | **country_codes** | [**string[]**](../Model/string.md)| ISO 3166-1 alpha-2 codes, repeated or comma separated. Required when browsing a view. | [optional] |
 | **categories** | [**string[]**](../Model/string.md)|  | [optional] |
-| **limit** | **int**|  | [optional] [default to 20] |
-| **cursor** | **string**| next_cursor from the previous page | [optional] |
+| **limit** | **int**|  | [optional] [default to 25] |
+| **cursor** | **string**| Opaque next_cursor from the previous page, URL-encoded as a query value. | [optional] |
 
 ### Return type
 

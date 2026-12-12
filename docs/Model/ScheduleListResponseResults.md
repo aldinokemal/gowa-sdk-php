@@ -4,7 +4,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**data** | [**\SdkWhatsappWebMultiDevice\Model\Schedule[]**](Schedule.md) |  | [optional]
-**pagination** | [**\SdkWhatsappWebMultiDevice\Model\ScheduleListResponseResultsPagination**](ScheduleListResponseResultsPagination.md) |  | [optional]
+**data** | [**\SdkWhatsappWebMultiDevice\Model\Schedule[]**](Schedule.md) |  |
+**pagination** | [**\SdkWhatsappWebMultiDevice\Model\OffsetPagination**](OffsetPagination.md) |  |
 
 [[Back to Model list]](../../README.md#models) [[Back to API list]](../../README.md#endpoints) [[Back to README]](../../README.md)

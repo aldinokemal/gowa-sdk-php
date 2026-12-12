@@ -84,23 +84,16 @@ All URIs are relative to *http://localhost:3000*
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
-*AppApi* | [**appDevices**](docs/Api/AppApi.md#appdevices) | **GET** /app/devices | Get list connected devices
 *AppApi* | [**appInfo**](docs/Api/AppApi.md#appinfo) | **GET** /app/info | Get server metadata
-*AppApi* | [**appLogin**](docs/Api/AppApi.md#applogin) | **GET** /app/login | Login to whatsapp server
-*AppApi* | [**appLoginWithCode**](docs/Api/AppApi.md#apploginwithcode) | **GET** /app/login-with-code | Login with pairing code
-*AppApi* | [**appLogout**](docs/Api/AppApi.md#applogout) | **GET** /app/logout | Logout the active device (keeps the device slot)
 *AppApi* | [**appMetrics**](docs/Api/AppApi.md#appmetrics) | **GET** /app/metrics | Get server health metrics
-*AppApi* | [**appPasskeyConfirm**](docs/Api/AppApi.md#apppasskeyconfirm) | **POST** /app/passkey/confirm | Confirm the passkey pairing code
-*AppApi* | [**appPasskeyResponse**](docs/Api/AppApi.md#apppasskeyresponse) | **POST** /app/passkey/response | Submit the WebAuthn assertion for passkey pairing
-*AppApi* | [**appPasskeyStatus**](docs/Api/AppApi.md#apppasskeystatus) | **GET** /app/passkey | Get pending passkey pairing state
-*AppApi* | [**appReconnect**](docs/Api/AppApi.md#appreconnect) | **GET** /app/reconnect | Reconnecting to whatsapp server
-*AppApi* | [**appStatus**](docs/Api/AppApi.md#appstatus) | **GET** /app/status | Get connection status
 *AppApi* | [**health**](docs/Api/AppApi.md#health) | **GET** /health | Health check
+*AppApi* | [**prometheusMetrics**](docs/Api/AppApi.md#prometheusmetrics) | **GET** /metrics | Prometheus metrics
 *CallApi* | [**listCallLogs**](docs/Api/CallApi.md#listcalllogs) | **GET** /call/logs | Get list of call logs
 *CallApi* | [**rejectCall**](docs/Api/CallApi.md#rejectcall) | **POST** /call/reject | Reject an incoming call
 *ChatApi* | [**archiveChat**](docs/Api/ChatApi.md#archivechat) | **POST** /chat/{chat_jid}/archive | Archive or unarchive a chat
 *ChatApi* | [**getChatMessages**](docs/Api/ChatApi.md#getchatmessages) | **GET** /chat/{chat_jid}/messages | Get messages from a specific chat
 *ChatApi* | [**listChats**](docs/Api/ChatApi.md#listchats) | **GET** /chats | Get list of chats
+*ChatApi* | [**markChatAsRead**](docs/Api/ChatApi.md#markchatasread) | **POST** /chat/{chat_jid}/read | Mark a chat as read or unread
 *ChatApi* | [**pinChat**](docs/Api/ChatApi.md#pinchat) | **POST** /chat/{chat_jid}/pin | Pin or unpin a chat
 *ChatApi* | [**requestChatHistory**](docs/Api/ChatApi.md#requestchathistory) | **POST** /chat/{chat_jid}/history | Request older chat history from the phone
 *ChatApi* | [**setDisappearingTimer**](docs/Api/ChatApi.md#setdisappearingtimer) | **POST** /chat/{chat_jid}/disappearing | Set disappearing messages timer
@@ -113,24 +106,30 @@ Class | Method | HTTP request | Description
 *ChatwootApi* | [**chatwootUpsertDeviceConfig**](docs/Api/ChatwootApi.md#chatwootupsertdeviceconfig) | **PUT** /devices/{device_id}/chatwoot/config | Create or update a device&#39;s Chatwoot config
 *ChatwootApi* | [**chatwootWebhook**](docs/Api/ChatwootApi.md#chatwootwebhook) | **POST** /chatwoot/webhook | Chatwoot webhook endpoint
 *DeviceApi* | [**addDevice**](docs/Api/DeviceApi.md#adddevice) | **POST** /devices | Add a new device
+*DeviceApi* | [**checkDeviceProxy**](docs/Api/DeviceApi.md#checkdeviceproxy) | **POST** /devices/{device_id}/proxy/check | Check device proxy
+*DeviceApi* | [**devicePasskeyConfirm**](docs/Api/DeviceApi.md#devicepasskeyconfirm) | **POST** /devices/{device_id}/passkey/confirm | Confirm the passkey pairing code
+*DeviceApi* | [**devicePasskeyResponse**](docs/Api/DeviceApi.md#devicepasskeyresponse) | **POST** /devices/{device_id}/passkey/response | Submit the WebAuthn assertion for passkey pairing
+*DeviceApi* | [**devicePasskeyStatus**](docs/Api/DeviceApi.md#devicepasskeystatus) | **GET** /devices/{device_id}/passkey | Get pending passkey pairing state
 *DeviceApi* | [**getDevice**](docs/Api/DeviceApi.md#getdevice) | **GET** /devices/{device_id} | Get device info
+*DeviceApi* | [**getDeviceProxy**](docs/Api/DeviceApi.md#getdeviceproxy) | **GET** /devices/{device_id}/proxy | Get device proxy
 *DeviceApi* | [**getDeviceStatus**](docs/Api/DeviceApi.md#getdevicestatus) | **GET** /devices/{device_id}/status | Get device connection status
 *DeviceApi* | [**getDeviceWebhook**](docs/Api/DeviceApi.md#getdevicewebhook) | **GET** /devices/{device_id}/webhook | Get device webhook configuration
-*DeviceApi* | [**listDevices**](docs/Api/DeviceApi.md#listdevices) | **GET** /devices | List all devices
+*DeviceApi* | [**listDevices**](docs/Api/DeviceApi.md#listdevices) | **GET** /devices | List registered devices
 *DeviceApi* | [**loginDevice**](docs/Api/DeviceApi.md#logindevice) | **GET** /devices/{device_id}/login | Login a device with QR code
 *DeviceApi* | [**loginDeviceWithCode**](docs/Api/DeviceApi.md#logindevicewithcode) | **POST** /devices/{device_id}/login/code | Login a device with pairing code
 *DeviceApi* | [**logoutDevice**](docs/Api/DeviceApi.md#logoutdevice) | **POST** /devices/{device_id}/logout | Logout device
 *DeviceApi* | [**reconnectDevice**](docs/Api/DeviceApi.md#reconnectdevice) | **POST** /devices/{device_id}/reconnect | Reconnect device
 *DeviceApi* | [**removeDevice**](docs/Api/DeviceApi.md#removedevice) | **DELETE** /devices/{device_id} | Remove a device
+*DeviceApi* | [**setDeviceProxy**](docs/Api/DeviceApi.md#setdeviceproxy) | **PUT** /devices/{device_id}/proxy | Set device proxy
 *DeviceApi* | [**updateDeviceWebhook**](docs/Api/DeviceApi.md#updatedevicewebhook) | **PATCH** /devices/{device_id}/webhook | Set device webhook configuration
 *GroupApi* | [**addParticipantToGroup**](docs/Api/GroupApi.md#addparticipanttogroup) | **POST** /group/participants | Adding more participants to group
 *GroupApi* | [**approveGroupParticipantRequest**](docs/Api/GroupApi.md#approvegroupparticipantrequest) | **POST** /group/participant-requests/approve | Approve participant request to join group
 *GroupApi* | [**createGroup**](docs/Api/GroupApi.md#creategroup) | **POST** /group | Create group and add participant
 *GroupApi* | [**demoteParticipantToMember**](docs/Api/GroupApi.md#demoteparticipanttomember) | **POST** /group/participants/demote | Demote participants to member
-*GroupApi* | [**exportGroupParticipants**](docs/Api/GroupApi.md#exportgroupparticipants) | **GET** /group/participants/export | Export group participants as CSV
+*GroupApi* | [**exportGroupParticipants**](docs/Api/GroupApi.md#exportgroupparticipants) | **GET** /group/participants/export | Export all group participants as CSV
 *GroupApi* | [**getGroupInfoFromLink**](docs/Api/GroupApi.md#getgroupinfofromlink) | **GET** /group/info-from-link | Get group information from invitation link
-*GroupApi* | [**getGroupParticipantRequests**](docs/Api/GroupApi.md#getgroupparticipantrequests) | **GET** /group/participant-requests | Get list of participant requests to join group
-*GroupApi* | [**getGroupParticipants**](docs/Api/GroupApi.md#getgroupparticipants) | **GET** /group/participants | Get list of participants in a group
+*GroupApi* | [**getGroupParticipantRequests**](docs/Api/GroupApi.md#getgroupparticipantrequests) | **GET** /group/participant-requests | List pending requests to join a group
+*GroupApi* | [**getGroupParticipants**](docs/Api/GroupApi.md#getgroupparticipants) | **GET** /group/participants | List group participants
 *GroupApi* | [**groupInfo**](docs/Api/GroupApi.md#groupinfo) | **GET** /group/info | Group Info
 *GroupApi* | [**groupInviteLink**](docs/Api/GroupApi.md#groupinvitelink) | **GET** /group/invite-link | Group Invite Link
 *GroupApi* | [**joinGroupWithLink**](docs/Api/GroupApi.md#joingroupwithlink) | **POST** /group/join-with-link | Join group with link
@@ -147,10 +146,12 @@ Class | Method | HTTP request | Description
 *MessageApi* | [**downloadMessageMedia**](docs/Api/MessageApi.md#downloadmessagemedia) | **GET** /message/{message_id}/download | Download media from message
 *MessageApi* | [**forwardMessage**](docs/Api/MessageApi.md#forwardmessage) | **POST** /message/{message_id}/forward | Forward Message
 *MessageApi* | [**markMessagePlayed**](docs/Api/MessageApi.md#markmessageplayed) | **POST** /message/{message_id}/played | Mark an audio message as played
+*MessageApi* | [**pinMessage**](docs/Api/MessageApi.md#pinmessage) | **POST** /message/{message_id}/pin | Pin message
 *MessageApi* | [**reactMessage**](docs/Api/MessageApi.md#reactmessage) | **POST** /message/{message_id}/reaction | Send reaction to message
 *MessageApi* | [**readMessage**](docs/Api/MessageApi.md#readmessage) | **POST** /message/{message_id}/read | Mark as read message
 *MessageApi* | [**revokeMessage**](docs/Api/MessageApi.md#revokemessage) | **POST** /message/{message_id}/revoke | Revoke Message
 *MessageApi* | [**starMessage**](docs/Api/MessageApi.md#starmessage) | **POST** /message/{message_id}/star | Star message
+*MessageApi* | [**unpinMessage**](docs/Api/MessageApi.md#unpinmessage) | **POST** /message/{message_id}/unpin | Unpin message
 *MessageApi* | [**unstarMessage**](docs/Api/MessageApi.md#unstarmessage) | **POST** /message/{message_id}/unstar | Unstar message
 *MessageApi* | [**updateMessage**](docs/Api/MessageApi.md#updatemessage) | **POST** /message/{message_id}/update | Edit message by message ID before 15 minutes
 *NewsletterApi* | [**downloadNewsletterMessageMedia**](docs/Api/NewsletterApi.md#downloadnewslettermessagemedia) | **GET** /newsletter/messages/{server_id}/download | Download media from a newsletter message
@@ -158,7 +159,7 @@ Class | Method | HTTP request | Description
 *NewsletterApi* | [**getNewsletterInfo**](docs/Api/NewsletterApi.md#getnewsletterinfo) | **GET** /newsletter/info | Get newsletter (channel) metadata
 *NewsletterApi* | [**getNewsletterMessageUpdates**](docs/Api/NewsletterApi.md#getnewslettermessageupdates) | **GET** /newsletter/message-updates | Get newsletter message counters
 *NewsletterApi* | [**getNewsletterMessages**](docs/Api/NewsletterApi.md#getnewslettermessages) | **GET** /newsletter/messages | Get latest newsletter (channel) messages
-*NewsletterApi* | [**listNewsletterLiveUpdates**](docs/Api/NewsletterApi.md#listnewsletterliveupdates) | **GET** /newsletter/live-updates | List live updates subscriptions of the device
+*NewsletterApi* | [**listNewsletterLiveUpdates**](docs/Api/NewsletterApi.md#listnewsletterliveupdates) | **GET** /newsletter/live-updates | List newsletter live-update subscriptions
 *NewsletterApi* | [**searchNewsletterDirectory**](docs/Api/NewsletterApi.md#searchnewsletterdirectory) | **GET** /newsletter/directory | Browse or search the public channel directory
 *NewsletterApi* | [**subscribeNewsletterLiveUpdates**](docs/Api/NewsletterApi.md#subscribenewsletterliveupdates) | **POST** /newsletter/live-updates | Subscribe to newsletter live updates
 *NewsletterApi* | [**unfollowNewsletter**](docs/Api/NewsletterApi.md#unfollownewsletter) | **POST** /newsletter/unfollow | Unfollow newsletter
@@ -182,17 +183,20 @@ Class | Method | HTTP request | Description
 *SendApi* | [**sendSticker**](docs/Api/SendApi.md#sendsticker) | **POST** /send/sticker | Send Sticker
 *SendApi* | [**sendVideo**](docs/Api/SendApi.md#sendvideo) | **POST** /send/video | Send Video
 *UserApi* | [**userAvatar**](docs/Api/UserApi.md#useravatar) | **GET** /user/avatar | User Avatar
+*UserApi* | [**userBlock**](docs/Api/UserApi.md#userblock) | **POST** /user/block | Block a user
 *UserApi* | [**userBusinessProfile**](docs/Api/UserApi.md#userbusinessprofile) | **GET** /user/business-profile | Get Business Profile Information
 *UserApi* | [**userChangeAvatar**](docs/Api/UserApi.md#userchangeavatar) | **POST** /user/avatar | User Change Avatar
 *UserApi* | [**userChangePushName**](docs/Api/UserApi.md#userchangepushname) | **POST** /user/pushname | User Change Push Name
 *UserApi* | [**userCheck**](docs/Api/UserApi.md#usercheck) | **GET** /user/check | Check if user is on WhatsApp
 *UserApi* | [**userInfo**](docs/Api/UserApi.md#userinfo) | **GET** /user/info | User Info
-*UserApi* | [**userMyContacts**](docs/Api/UserApi.md#usermycontacts) | **GET** /user/my/contacts | Get list of user contacts
+*UserApi* | [**userMyBlocklist**](docs/Api/UserApi.md#usermyblocklist) | **GET** /user/my/blocklist | Get the account&#39;s block list
+*UserApi* | [**userMyContacts**](docs/Api/UserApi.md#usermycontacts) | **GET** /user/my/contacts | List contacts
 *UserApi* | [**userMyContactsDetailed**](docs/Api/UserApi.md#usermycontactsdetailed) | **GET** /user/my/contacts/detailed | Get list of user contacts with every contact name separate
-*UserApi* | [**userMyGroups**](docs/Api/UserApi.md#usermygroups) | **GET** /user/my/groups | User My List Groups
-*UserApi* | [**userMyNewsletter**](docs/Api/UserApi.md#usermynewsletter) | **GET** /user/my/newsletters | User My List Groups
+*UserApi* | [**userMyGroups**](docs/Api/UserApi.md#usermygroups) | **GET** /user/my/groups | List joined groups
+*UserApi* | [**userMyNewsletter**](docs/Api/UserApi.md#usermynewsletter) | **GET** /user/my/newsletters | List followed newsletters
 *UserApi* | [**userMyPrivacy**](docs/Api/UserApi.md#usermyprivacy) | **GET** /user/my/privacy | User My Privacy Setting
 *UserApi* | [**userSubscribePresence**](docs/Api/UserApi.md#usersubscribepresence) | **POST** /user/presence/subscribe | Subscribe to contact presence
+*UserApi* | [**userUnblock**](docs/Api/UserApi.md#userunblock) | **POST** /user/unblock | Unblock a user
 
 ## Models
 
@@ -206,12 +210,14 @@ Class | Method | HTTP request | Description
 - [AppMetrics200ResponseResultsSystemFilesystem](docs/Model/AppMetrics200ResponseResultsSystemFilesystem.md)
 - [AppMetrics200ResponseResultsSystemFoldersValue](docs/Model/AppMetrics200ResponseResultsSystemFoldersValue.md)
 - [AppMetrics200ResponseResultsSystemMemory](docs/Model/AppMetrics200ResponseResultsSystemMemory.md)
-- [AppStatus200Response](docs/Model/AppStatus200Response.md)
-- [AppStatus200ResponseResults](docs/Model/AppStatus200ResponseResults.md)
 - [ApproveGroupParticipantRequestRequest](docs/Model/ApproveGroupParticipantRequestRequest.md)
 - [ArchiveChatRequest](docs/Model/ArchiveChatRequest.md)
 - [ArchiveChatResponse](docs/Model/ArchiveChatResponse.md)
 - [ArchiveChatResponseResults](docs/Model/ArchiveChatResponseResults.md)
+- [BlockRequest](docs/Model/BlockRequest.md)
+- [BlocklistItem](docs/Model/BlocklistItem.md)
+- [BlocklistResponse](docs/Model/BlocklistResponse.md)
+- [BlocklistResponseResults](docs/Model/BlocklistResponseResults.md)
 - [BusinessProfileResponse](docs/Model/BusinessProfileResponse.md)
 - [BusinessProfileResponseResults](docs/Model/BusinessProfileResponseResults.md)
 - [BusinessProfileResponseResultsBusinessHoursInner](docs/Model/BusinessProfileResponseResultsBusinessHoursInner.md)
@@ -220,21 +226,19 @@ Class | Method | HTTP request | Description
 - [CallLogCallMetadata](docs/Model/CallLogCallMetadata.md)
 - [CallLogListResponse](docs/Model/CallLogListResponse.md)
 - [CallLogListResponseResults](docs/Model/CallLogListResponseResults.md)
-- [CallLogListResponseResultsPagination](docs/Model/CallLogListResponseResultsPagination.md)
 - [Chat](docs/Model/Chat.md)
 - [ChatListResponse](docs/Model/ChatListResponse.md)
 - [ChatListResponseResults](docs/Model/ChatListResponseResults.md)
-- [ChatListResponseResultsPagination](docs/Model/ChatListResponseResultsPagination.md)
 - [ChatMessage](docs/Model/ChatMessage.md)
 - [ChatMessagesResponse](docs/Model/ChatMessagesResponse.md)
 - [ChatMessagesResponseResults](docs/Model/ChatMessagesResponseResults.md)
-- [ChatMessagesResponseResultsPagination](docs/Model/ChatMessagesResponseResultsPagination.md)
 - [ChatReaction](docs/Model/ChatReaction.md)
 - [ChatwootDeleteDeviceConfig200Response](docs/Model/ChatwootDeleteDeviceConfig200Response.md)
 - [ChatwootDeleteDeviceConfig200ResponseResults](docs/Model/ChatwootDeleteDeviceConfig200ResponseResults.md)
 - [ChatwootDeviceConfig](docs/Model/ChatwootDeviceConfig.md)
 - [ChatwootGetDeviceConfig200Response](docs/Model/ChatwootGetDeviceConfig200Response.md)
 - [ChatwootListConfigs200Response](docs/Model/ChatwootListConfigs200Response.md)
+- [ChatwootListConfigs200ResponseResults](docs/Model/ChatwootListConfigs200ResponseResults.md)
 - [ChatwootSyncHistory409Response](docs/Model/ChatwootSyncHistory409Response.md)
 - [ChatwootSyncHistory409ResponseResults](docs/Model/ChatwootSyncHistory409ResponseResults.md)
 - [ChatwootSyncHistoryRequest](docs/Model/ChatwootSyncHistoryRequest.md)
@@ -244,22 +248,28 @@ Class | Method | HTTP request | Description
 - [ChatwootSyncStatusResponseResults](docs/Model/ChatwootSyncStatusResponseResults.md)
 - [ChatwootUpsertDeviceConfig200Response](docs/Model/ChatwootUpsertDeviceConfig200Response.md)
 - [ChatwootUpsertDeviceConfigRequest](docs/Model/ChatwootUpsertDeviceConfigRequest.md)
+- [CheckDeviceProxy200Response](docs/Model/CheckDeviceProxy200Response.md)
+- [CheckDeviceProxy200ResponseResults](docs/Model/CheckDeviceProxy200ResponseResults.md)
+- [CheckDeviceProxyRequest](docs/Model/CheckDeviceProxyRequest.md)
 - [CreateGroupRequest](docs/Model/CreateGroupRequest.md)
 - [CreateGroupResponse](docs/Model/CreateGroupResponse.md)
 - [CreateGroupResponseResults](docs/Model/CreateGroupResponseResults.md)
+- [DeleteMessageRequest](docs/Model/DeleteMessageRequest.md)
 - [DeviceAddResponse](docs/Model/DeviceAddResponse.md)
 - [DeviceAddResponseResults](docs/Model/DeviceAddResponseResults.md)
 - [DeviceInfo](docs/Model/DeviceInfo.md)
 - [DeviceInfoResponse](docs/Model/DeviceInfoResponse.md)
 - [DeviceListResponse](docs/Model/DeviceListResponse.md)
+- [DeviceListResponseResults](docs/Model/DeviceListResponseResults.md)
 - [DeviceLoginResponse](docs/Model/DeviceLoginResponse.md)
 - [DeviceLoginResponseResults](docs/Model/DeviceLoginResponseResults.md)
 - [DeviceLoginWithCodeResponse](docs/Model/DeviceLoginWithCodeResponse.md)
 - [DeviceLoginWithCodeResponseResults](docs/Model/DeviceLoginWithCodeResponseResults.md)
-- [DeviceResponse](docs/Model/DeviceResponse.md)
-- [DeviceResponseResultsInner](docs/Model/DeviceResponseResultsInner.md)
+- [DeviceProxySettings](docs/Model/DeviceProxySettings.md)
 - [DeviceStatusResponse](docs/Model/DeviceStatusResponse.md)
 - [DeviceStatusResponseResults](docs/Model/DeviceStatusResponseResults.md)
+- [DeviceWebhookResponse](docs/Model/DeviceWebhookResponse.md)
+- [DeviceWebhookResponseResults](docs/Model/DeviceWebhookResponseResults.md)
 - [DownloadMessageMedia200Response](docs/Model/DownloadMessageMedia200Response.md)
 - [DownloadMessageMedia200ResponseResults](docs/Model/DownloadMessageMedia200ResponseResults.md)
 - [ErrorBadRequest](docs/Model/ErrorBadRequest.md)
@@ -270,32 +280,34 @@ Class | Method | HTTP request | Description
 - [FollowNewsletterRequest](docs/Model/FollowNewsletterRequest.md)
 - [ForwardMessageRequest](docs/Model/ForwardMessageRequest.md)
 - [GenericResponse](docs/Model/GenericResponse.md)
-- [GetDeviceWebhook200Response](docs/Model/GetDeviceWebhook200Response.md)
-- [GetDeviceWebhook200ResponseResults](docs/Model/GetDeviceWebhook200ResponseResults.md)
+- [GetDeviceProxy200Response](docs/Model/GetDeviceProxy200Response.md)
 - [GetGroupInviteLinkResponse](docs/Model/GetGroupInviteLinkResponse.md)
 - [GetGroupInviteLinkResponseResults](docs/Model/GetGroupInviteLinkResponseResults.md)
 - [GroupInfoFromLinkResponse](docs/Model/GroupInfoFromLinkResponse.md)
 - [GroupInfoFromLinkResponseResults](docs/Model/GroupInfoFromLinkResponseResults.md)
 - [GroupInfoResponse](docs/Model/GroupInfoResponse.md)
+- [GroupInfoResponseResults](docs/Model/GroupInfoResponseResults.md)
 - [GroupParticipantItem](docs/Model/GroupParticipantItem.md)
 - [GroupParticipantRequestItem](docs/Model/GroupParticipantRequestItem.md)
 - [GroupParticipantRequestListResponse](docs/Model/GroupParticipantRequestListResponse.md)
+- [GroupParticipantRequestListResponseResults](docs/Model/GroupParticipantRequestListResponseResults.md)
 - [GroupParticipantsResponse](docs/Model/GroupParticipantsResponse.md)
 - [GroupParticipantsResult](docs/Model/GroupParticipantsResult.md)
 - [InteractiveCarouselCard](docs/Model/InteractiveCarouselCard.md)
 - [InteractiveNativeFlowButton](docs/Model/InteractiveNativeFlowButton.md)
 - [InteractiveSendRequest](docs/Model/InteractiveSendRequest.md)
 - [JoinGroupWithLinkRequest](docs/Model/JoinGroupWithLinkRequest.md)
-- [JoinedGroupParticipant](docs/Model/JoinedGroupParticipant.md)
 - [LeaveGroupRequest](docs/Model/LeaveGroupRequest.md)
-- [LoginResponse](docs/Model/LoginResponse.md)
-- [LoginResponseResults](docs/Model/LoginResponseResults.md)
-- [LoginWithCodeResponse](docs/Model/LoginWithCodeResponse.md)
-- [LoginWithCodeResponseResults](docs/Model/LoginWithCodeResponseResults.md)
+- [LoginDeviceWithCodeRequest](docs/Model/LoginDeviceWithCodeRequest.md)
 - [ManageParticipantRequest](docs/Model/ManageParticipantRequest.md)
 - [ManageParticipantResponse](docs/Model/ManageParticipantResponse.md)
 - [ManageParticipantResponseResultsInner](docs/Model/ManageParticipantResponseResultsInner.md)
+- [MarkChatAsReadRequest](docs/Model/MarkChatAsReadRequest.md)
+- [MarkChatAsReadResponse](docs/Model/MarkChatAsReadResponse.md)
+- [MarkChatAsReadResponseResults](docs/Model/MarkChatAsReadResponseResults.md)
 - [MarkMessagePlayedRequest](docs/Model/MarkMessagePlayedRequest.md)
+- [MyBlocklistResponse](docs/Model/MyBlocklistResponse.md)
+- [MyBlocklistResponseResults](docs/Model/MyBlocklistResponseResults.md)
 - [MyListContacts](docs/Model/MyListContacts.md)
 - [MyListContactsDetailed](docs/Model/MyListContactsDetailed.md)
 - [MyListContactsDetailedResponse](docs/Model/MyListContactsDetailedResponse.md)
@@ -313,6 +325,8 @@ Class | Method | HTTP request | Description
 - [NewsletterMediaDownloadResponse](docs/Model/NewsletterMediaDownloadResponse.md)
 - [NewsletterMediaDownloadResponseResults](docs/Model/NewsletterMediaDownloadResponseResults.md)
 - [NewsletterMessage](docs/Model/NewsletterMessage.md)
+- [NewsletterMessageUpdatesResponse](docs/Model/NewsletterMessageUpdatesResponse.md)
+- [NewsletterMessageUpdatesResponseResults](docs/Model/NewsletterMessageUpdatesResponseResults.md)
 - [NewsletterMessagesResponse](docs/Model/NewsletterMessagesResponse.md)
 - [NewsletterMessagesResponseResults](docs/Model/NewsletterMessagesResponseResults.md)
 - [NewsletterResponse](docs/Model/NewsletterResponse.md)
@@ -326,6 +340,7 @@ Class | Method | HTTP request | Description
 - [NewsletterThreadMetadataSettings](docs/Model/NewsletterThreadMetadataSettings.md)
 - [NewsletterThreadMetadataSettingsReactionCodes](docs/Model/NewsletterThreadMetadataSettingsReactionCodes.md)
 - [NewsletterViewerMetadata](docs/Model/NewsletterViewerMetadata.md)
+- [OffsetPagination](docs/Model/OffsetPagination.md)
 - [PasskeyStatusResponse](docs/Model/PasskeyStatusResponse.md)
 - [PasskeyStatusResponseResults](docs/Model/PasskeyStatusResponseResults.md)
 - [PasskeyStatusResponseResultsChallenge](docs/Model/PasskeyStatusResponseResultsChallenge.md)
@@ -333,6 +348,7 @@ Class | Method | HTTP request | Description
 - [PinChatRequest](docs/Model/PinChatRequest.md)
 - [PinChatResponse](docs/Model/PinChatResponse.md)
 - [PinChatResponseResults](docs/Model/PinChatResponseResults.md)
+- [PinMessageRequest](docs/Model/PinMessageRequest.md)
 - [ReactMessageRequest](docs/Model/ReactMessageRequest.md)
 - [ReadMessageRequest](docs/Model/ReadMessageRequest.md)
 - [RejectCallRequest](docs/Model/RejectCallRequest.md)
@@ -344,7 +360,6 @@ Class | Method | HTTP request | Description
 - [Schedule](docs/Model/Schedule.md)
 - [ScheduleListResponse](docs/Model/ScheduleListResponse.md)
 - [ScheduleListResponseResults](docs/Model/ScheduleListResponseResults.md)
-- [ScheduleListResponseResultsPagination](docs/Model/ScheduleListResponseResultsPagination.md)
 - [ScheduleOptions](docs/Model/ScheduleOptions.md)
 - [ScheduleResponse](docs/Model/ScheduleResponse.md)
 - [SendChatPresenceRequest](docs/Model/SendChatPresenceRequest.md)
@@ -356,6 +371,8 @@ Class | Method | HTTP request | Description
 - [SendPresenceRequest](docs/Model/SendPresenceRequest.md)
 - [SendResponse](docs/Model/SendResponse.md)
 - [SendResponseResults](docs/Model/SendResponseResults.md)
+- [SetDeviceProxy200Response](docs/Model/SetDeviceProxy200Response.md)
+- [SetDeviceProxyRequest](docs/Model/SetDeviceProxyRequest.md)
 - [SetDisappearingTimerRequest](docs/Model/SetDisappearingTimerRequest.md)
 - [SetDisappearingTimerResponse](docs/Model/SetDisappearingTimerResponse.md)
 - [SetDisappearingTimerResponseResults](docs/Model/SetDisappearingTimerResponseResults.md)
@@ -365,9 +382,8 @@ Class | Method | HTTP request | Description
 - [SetGroupPhotoResponse](docs/Model/SetGroupPhotoResponse.md)
 - [SetGroupPhotoResponseResults](docs/Model/SetGroupPhotoResponseResults.md)
 - [SetGroupTopicRequest](docs/Model/SetGroupTopicRequest.md)
+- [StarMessageRequest](docs/Model/StarMessageRequest.md)
 - [UnfollowNewsletterRequest](docs/Model/UnfollowNewsletterRequest.md)
-- [UpdateDeviceWebhook200Response](docs/Model/UpdateDeviceWebhook200Response.md)
-- [UpdateDeviceWebhook200ResponseResults](docs/Model/UpdateDeviceWebhook200ResponseResults.md)
 - [UpdateDeviceWebhookRequest](docs/Model/UpdateDeviceWebhookRequest.md)
 - [UpdateMessageRequest](docs/Model/UpdateMessageRequest.md)
 - [UserAvatarResponse](docs/Model/UserAvatarResponse.md)
@@ -379,7 +395,8 @@ Class | Method | HTTP request | Description
 - [UserGroupResponseResults](docs/Model/UserGroupResponseResults.md)
 - [UserInfoResponse](docs/Model/UserInfoResponse.md)
 - [UserInfoResponseResults](docs/Model/UserInfoResponseResults.md)
-- [UserInfoResponseResultsDevicesInner](docs/Model/UserInfoResponseResultsDevicesInner.md)
+- [UserInfoResponseResultsDataInner](docs/Model/UserInfoResponseResultsDataInner.md)
+- [UserInfoResponseResultsDataInnerDevicesInner](docs/Model/UserInfoResponseResultsDataInnerDevicesInner.md)
 - [UserMyGroupItem](docs/Model/UserMyGroupItem.md)
 - [UserPrivacyResponse](docs/Model/UserPrivacyResponse.md)
 - [UserPrivacyResponseResults](docs/Model/UserPrivacyResponseResults.md)
@@ -413,6 +430,6 @@ vendor/bin/phpunit
 
 This PHP package is automatically generated by the [OpenAPI Generator](https://openapi-generator.tech) project:
 
-- API version: `9.7.0`
+- API version: `10.0.0`
     - Generator version: `7.27.0`
 - Build package: `org.openapitools.codegen.languages.PhpClientCodegen`

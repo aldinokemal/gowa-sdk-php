@@ -10,10 +10,10 @@ All URIs are relative to http://localhost:3000, except if the operation defines 
 | [**approveGroupParticipantRequest()**](GroupApi.md#approveGroupParticipantRequest) | **POST** /group/participant-requests/approve | Approve participant request to join group |
 | [**createGroup()**](GroupApi.md#createGroup) | **POST** /group | Create group and add participant |
 | [**demoteParticipantToMember()**](GroupApi.md#demoteParticipantToMember) | **POST** /group/participants/demote | Demote participants to member |
-| [**exportGroupParticipants()**](GroupApi.md#exportGroupParticipants) | **GET** /group/participants/export | Export group participants as CSV |
+| [**exportGroupParticipants()**](GroupApi.md#exportGroupParticipants) | **GET** /group/participants/export | Export all group participants as CSV |
 | [**getGroupInfoFromLink()**](GroupApi.md#getGroupInfoFromLink) | **GET** /group/info-from-link | Get group information from invitation link |
-| [**getGroupParticipantRequests()**](GroupApi.md#getGroupParticipantRequests) | **GET** /group/participant-requests | Get list of participant requests to join group |
-| [**getGroupParticipants()**](GroupApi.md#getGroupParticipants) | **GET** /group/participants | Get list of participants in a group |
+| [**getGroupParticipantRequests()**](GroupApi.md#getGroupParticipantRequests) | **GET** /group/participant-requests | List pending requests to join a group |
+| [**getGroupParticipants()**](GroupApi.md#getGroupParticipants) | **GET** /group/participants | List group participants |
 | [**groupInfo()**](GroupApi.md#groupInfo) | **GET** /group/info | Group Info |
 | [**groupInviteLink()**](GroupApi.md#groupInviteLink) | **GET** /group/invite-link | Group Invite Link |
 | [**joinGroupWithLink()**](GroupApi.md#joinGroupWithLink) | **POST** /group/join-with-link | Join group with link |
@@ -282,7 +282,9 @@ try {
 exportGroupParticipants($group_id, $x_device_id): \SplFileObject
 ```
 
-Export group participants as CSV
+Export all group participants as CSV
+
+A single download contains the entire roster of the selected group, including groups with more than 100 members.
 
 ### Example
 
@@ -405,10 +407,12 @@ try {
 ## `getGroupParticipantRequests()`
 
 ```php
-getGroupParticipantRequests($group_id, $x_device_id): \SdkWhatsappWebMultiDevice\Model\GroupParticipantRequestListResponse
+getGroupParticipantRequests($group_id, $x_device_id, $limit, $offset): \SdkWhatsappWebMultiDevice\Model\GroupParticipantRequestListResponse
 ```
 
-Get list of participant requests to join group
+List pending requests to join a group
+
+Read pending requests ordered by requester JID. All requests are returned unless `limit` is set.
 
 ### Example
 
@@ -431,9 +435,11 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\GroupApi(
 );
 $group_id = 120363024512399999@g.us; // string | The group ID to get participant requests for
 $x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+$limit = 0; // int | Maximum number of matching items to return. Omit it or send 0 to return every item from `offset` onwards.
+$offset = 0; // int | Number of matching items to skip.
 
 try {
-    $result = $apiInstance->getGroupParticipantRequests($group_id, $x_device_id);
+    $result = $apiInstance->getGroupParticipantRequests($group_id, $x_device_id, $limit, $offset);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling GroupApi->getGroupParticipantRequests: ', $e->getMessage(), PHP_EOL;
@@ -446,6 +452,8 @@ try {
 | ------------- | ------------- | ------------- | ------------- |
 | **group_id** | **string**| The group ID to get participant requests for | |
 | **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+| **limit** | **int**| Maximum number of matching items to return. Omit it or send 0 to return every item from &#x60;offset&#x60; onwards. | [optional] [default to 0] |
+| **offset** | **int**| Number of matching items to skip. | [optional] [default to 0] |
 
 ### Return type
 
@@ -467,10 +475,12 @@ try {
 ## `getGroupParticipants()`
 
 ```php
-getGroupParticipants($group_id, $x_device_id): \SdkWhatsappWebMultiDevice\Model\GroupParticipantsResponse
+getGroupParticipants($group_id, $x_device_id, $limit, $offset): \SdkWhatsappWebMultiDevice\Model\GroupParticipantsResponse
 ```
 
-Get list of participants in a group
+List group participants
+
+Read members ordered by participant JID. All members are returned unless `limit` is set.
 
 ### Example
 
@@ -493,9 +503,11 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\GroupApi(
 );
 $group_id = 120363024512399999@g.us; // string | The group ID to fetch participants for
 $x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+$limit = 0; // int | Maximum number of matching items to return. Omit it or send 0 to return every item from `offset` onwards.
+$offset = 0; // int | Number of matching items to skip.
 
 try {
-    $result = $apiInstance->getGroupParticipants($group_id, $x_device_id);
+    $result = $apiInstance->getGroupParticipants($group_id, $x_device_id, $limit, $offset);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling GroupApi->getGroupParticipants: ', $e->getMessage(), PHP_EOL;
@@ -508,6 +520,8 @@ try {
 | ------------- | ------------- | ------------- | ------------- |
 | **group_id** | **string**| The group ID to fetch participants for | |
 | **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+| **limit** | **int**| Maximum number of matching items to return. Omit it or send 0 to return every item from &#x60;offset&#x60; onwards. | [optional] [default to 0] |
+| **offset** | **int**| Number of matching items to skip. | [optional] [default to 0] |
 
 ### Return type
 

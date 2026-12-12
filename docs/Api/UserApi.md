@@ -7,23 +7,26 @@ All URIs are relative to http://localhost:3000, except if the operation defines 
 | Method | HTTP request | Description |
 | ------------- | ------------- | ------------- |
 | [**userAvatar()**](UserApi.md#userAvatar) | **GET** /user/avatar | User Avatar |
+| [**userBlock()**](UserApi.md#userBlock) | **POST** /user/block | Block a user |
 | [**userBusinessProfile()**](UserApi.md#userBusinessProfile) | **GET** /user/business-profile | Get Business Profile Information |
 | [**userChangeAvatar()**](UserApi.md#userChangeAvatar) | **POST** /user/avatar | User Change Avatar |
 | [**userChangePushName()**](UserApi.md#userChangePushName) | **POST** /user/pushname | User Change Push Name |
 | [**userCheck()**](UserApi.md#userCheck) | **GET** /user/check | Check if user is on WhatsApp |
 | [**userInfo()**](UserApi.md#userInfo) | **GET** /user/info | User Info |
-| [**userMyContacts()**](UserApi.md#userMyContacts) | **GET** /user/my/contacts | Get list of user contacts |
+| [**userMyBlocklist()**](UserApi.md#userMyBlocklist) | **GET** /user/my/blocklist | Get the account&#39;s block list |
+| [**userMyContacts()**](UserApi.md#userMyContacts) | **GET** /user/my/contacts | List contacts |
 | [**userMyContactsDetailed()**](UserApi.md#userMyContactsDetailed) | **GET** /user/my/contacts/detailed | Get list of user contacts with every contact name separate |
-| [**userMyGroups()**](UserApi.md#userMyGroups) | **GET** /user/my/groups | User My List Groups |
-| [**userMyNewsletter()**](UserApi.md#userMyNewsletter) | **GET** /user/my/newsletters | User My List Groups |
+| [**userMyGroups()**](UserApi.md#userMyGroups) | **GET** /user/my/groups | List joined groups |
+| [**userMyNewsletter()**](UserApi.md#userMyNewsletter) | **GET** /user/my/newsletters | List followed newsletters |
 | [**userMyPrivacy()**](UserApi.md#userMyPrivacy) | **GET** /user/my/privacy | User My Privacy Setting |
 | [**userSubscribePresence()**](UserApi.md#userSubscribePresence) | **POST** /user/presence/subscribe | Subscribe to contact presence |
+| [**userUnblock()**](UserApi.md#userUnblock) | **POST** /user/unblock | Unblock a user |
 
 
 ## `userAvatar()`
 
 ```php
-userAvatar($x_device_id, $phone, $is_preview, $is_community): \SdkWhatsappWebMultiDevice\Model\UserAvatarResponse
+userAvatar($phone, $x_device_id, $is_preview, $is_community): \SdkWhatsappWebMultiDevice\Model\UserAvatarResponse
 ```
 
 User Avatar
@@ -47,13 +50,13 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\UserApi(
     new GuzzleHttp\Client(),
     $config
 );
-$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
 $phone = 6289685028129@s.whatsapp.net; // string | Phone number with country code
+$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
 $is_preview = true; // bool | Whether to fetch a preview of the avatar
 $is_community = false; // bool | Whether to fetch a community avatar
 
 try {
-    $result = $apiInstance->userAvatar($x_device_id, $phone, $is_preview, $is_community);
+    $result = $apiInstance->userAvatar($phone, $x_device_id, $is_preview, $is_community);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling UserApi->userAvatar: ', $e->getMessage(), PHP_EOL;
@@ -64,8 +67,8 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
+| **phone** | **string**| Phone number with country code | |
 | **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
-| **phone** | **string**| Phone number with country code | [optional] |
 | **is_preview** | **bool**| Whether to fetch a preview of the avatar | [optional] |
 | **is_community** | **bool**| Whether to fetch a community avatar | [optional] |
 
@@ -80,6 +83,68 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `userBlock()`
+
+```php
+userBlock($block_request, $x_device_id): \SdkWhatsappWebMultiDevice\Model\BlocklistResponse
+```
+
+Block a user
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure HTTP basic authorization: basicAuth
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
+              ->setUsername('YOUR_USERNAME')
+              ->setPassword('YOUR_PASSWORD');
+
+
+$apiInstance = new SdkWhatsappWebMultiDevice\Api\UserApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$block_request = new \SdkWhatsappWebMultiDevice\Model\BlockRequest(); // \SdkWhatsappWebMultiDevice\Model\BlockRequest
+$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+
+try {
+    $result = $apiInstance->userBlock($block_request, $x_device_id);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling UserApi->userBlock: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **block_request** | [**\SdkWhatsappWebMultiDevice\Model\BlockRequest**](../Model/BlockRequest.md)|  | |
+| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+
+### Return type
+
+[**\SdkWhatsappWebMultiDevice\Model\BlocklistResponse**](../Model/BlocklistResponse.md)
+
+### Authorization
+
+[basicAuth](../../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
 - **Accept**: `application/json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
@@ -153,7 +218,7 @@ try {
 ## `userChangeAvatar()`
 
 ```php
-userChangeAvatar($x_device_id, $avatar): \SdkWhatsappWebMultiDevice\Model\GenericResponse
+userChangeAvatar($avatar, $x_device_id): \SdkWhatsappWebMultiDevice\Model\GenericResponse
 ```
 
 User Change Avatar
@@ -177,11 +242,11 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\UserApi(
     new GuzzleHttp\Client(),
     $config
 );
+$avatar = '/path/to/file.txt'; // \SplFileObject | Non-empty image. GOWA crops a centered square and scales it down to at most 640 pixels per side.
 $x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
-$avatar = '/path/to/file.txt'; // \SplFileObject | Avatar to send
 
 try {
-    $result = $apiInstance->userChangeAvatar($x_device_id, $avatar);
+    $result = $apiInstance->userChangeAvatar($avatar, $x_device_id);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling UserApi->userChangeAvatar: ', $e->getMessage(), PHP_EOL;
@@ -192,8 +257,8 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
+| **avatar** | **\SplFileObject****\SplFileObject**| Non-empty image. GOWA crops a centered square and scales it down to at most 640 pixels per side. | |
 | **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
-| **avatar** | **\SplFileObject****\SplFileObject**| Avatar to send | [optional] |
 
 ### Return type
 
@@ -215,7 +280,7 @@ try {
 ## `userChangePushName()`
 
 ```php
-userChangePushName($x_device_id, $user_change_push_name_request): \SdkWhatsappWebMultiDevice\Model\GenericResponse
+userChangePushName($user_change_push_name_request, $x_device_id): \SdkWhatsappWebMultiDevice\Model\GenericResponse
 ```
 
 User Change Push Name
@@ -241,11 +306,11 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\UserApi(
     new GuzzleHttp\Client(),
     $config
 );
-$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
 $user_change_push_name_request = new \SdkWhatsappWebMultiDevice\Model\UserChangePushNameRequest(); // \SdkWhatsappWebMultiDevice\Model\UserChangePushNameRequest
+$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
 
 try {
-    $result = $apiInstance->userChangePushName($x_device_id, $user_change_push_name_request);
+    $result = $apiInstance->userChangePushName($user_change_push_name_request, $x_device_id);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling UserApi->userChangePushName: ', $e->getMessage(), PHP_EOL;
@@ -256,8 +321,8 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
+| **user_change_push_name_request** | [**\SdkWhatsappWebMultiDevice\Model\UserChangePushNameRequest**](../Model/UserChangePushNameRequest.md)|  | |
 | **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
-| **user_change_push_name_request** | [**\SdkWhatsappWebMultiDevice\Model\UserChangePushNameRequest**](../Model/UserChangePushNameRequest.md)|  | [optional] |
 
 ### Return type
 
@@ -341,7 +406,7 @@ try {
 ## `userInfo()`
 
 ```php
-userInfo($x_device_id, $phone): \SdkWhatsappWebMultiDevice\Model\UserInfoResponse
+userInfo($phone, $x_device_id): \SdkWhatsappWebMultiDevice\Model\UserInfoResponse
 ```
 
 User Info
@@ -365,11 +430,11 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\UserApi(
     new GuzzleHttp\Client(),
     $config
 );
+$phone = 6289685028129@s.whatsapp.net; // string | International phone number, phone JID or contact LID
 $x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
-$phone = 6289685028129@s.whatsapp.net; // string | Phone number with country code
 
 try {
-    $result = $apiInstance->userInfo($x_device_id, $phone);
+    $result = $apiInstance->userInfo($phone, $x_device_id);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling UserApi->userInfo: ', $e->getMessage(), PHP_EOL;
@@ -380,8 +445,8 @@ try {
 
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
+| **phone** | **string**| International phone number, phone JID or contact LID | |
 | **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
-| **phone** | **string**| Phone number with country code | [optional] |
 
 ### Return type
 
@@ -400,13 +465,15 @@ try {
 [[Back to Model list]](../../README.md#models)
 [[Back to README]](../../README.md)
 
-## `userMyContacts()`
+## `userMyBlocklist()`
 
 ```php
-userMyContacts($x_device_id): \SdkWhatsappWebMultiDevice\Model\MyListContactsResponse
+userMyBlocklist($x_device_id, $limit, $offset): \SdkWhatsappWebMultiDevice\Model\MyBlocklistResponse
 ```
 
-Get list of user contacts
+Get the account's block list
+
+Returns the selected account's blocklist, ordered by the normalized entry JID (lid). A separate phone JID is folded into its LID entry only when WhatsApp supplies an unambiguous active link. Unlinked entries stay separate. Pagination applies after deduplication.
 
 ### Example
 
@@ -428,9 +495,77 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\UserApi(
     $config
 );
 $x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+$limit = 0; // int | Maximum number of matching items to return. Omit it or send 0 to return every item from `offset` onwards.
+$offset = 0; // int | Number of matching items to skip.
 
 try {
-    $result = $apiInstance->userMyContacts($x_device_id);
+    $result = $apiInstance->userMyBlocklist($x_device_id, $limit, $offset);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling UserApi->userMyBlocklist: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+| **limit** | **int**| Maximum number of matching items to return. Omit it or send 0 to return every item from &#x60;offset&#x60; onwards. | [optional] [default to 0] |
+| **offset** | **int**| Number of matching items to skip. | [optional] [default to 0] |
+
+### Return type
+
+[**\SdkWhatsappWebMultiDevice\Model\MyBlocklistResponse**](../Model/MyBlocklistResponse.md)
+
+### Authorization
+
+[basicAuth](../../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `userMyContacts()`
+
+```php
+userMyContacts($x_device_id, $limit, $offset): \SdkWhatsappWebMultiDevice\Model\MyListContactsResponse
+```
+
+List contacts
+
+Returns contacts in ascending JID order with one preferred display name per row. Confirmed phone-number (PN) and local identifier (LID) aliases count as one contact before pagination. Use the detailed listing for separate name fields.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure HTTP basic authorization: basicAuth
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
+              ->setUsername('YOUR_USERNAME')
+              ->setPassword('YOUR_PASSWORD');
+
+
+$apiInstance = new SdkWhatsappWebMultiDevice\Api\UserApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+$limit = 0; // int | Maximum number of matching items to return. Omit it or send 0 to return every item from `offset` onwards.
+$offset = 0; // int | Number of matching items to skip.
+
+try {
+    $result = $apiInstance->userMyContacts($x_device_id, $limit, $offset);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling UserApi->userMyContacts: ', $e->getMessage(), PHP_EOL;
@@ -442,6 +577,8 @@ try {
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
 | **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+| **limit** | **int**| Maximum number of matching items to return. Omit it or send 0 to return every item from &#x60;offset&#x60; onwards. | [optional] [default to 0] |
+| **offset** | **int**| Number of matching items to skip. | [optional] [default to 0] |
 
 ### Return type
 
@@ -463,12 +600,12 @@ try {
 ## `userMyContactsDetailed()`
 
 ```php
-userMyContactsDetailed($x_device_id): \SdkWhatsappWebMultiDevice\Model\MyListContactsDetailedResponse
+userMyContactsDetailed($x_device_id, $limit, $offset): \SdkWhatsappWebMultiDevice\Model\MyListContactsDetailedResponse
 ```
 
 Get list of user contacts with every contact name separate
 
-Lists the person contacts in the device's contact store. Unlike `/user/my/contacts`, which returns one preferred display name, each name (`full_name`, `first_name`, `push_name`, `business_name`) is returned as stored in its own field and omitted when blank. `lid` is set only when the device's LID store maps the contact's phone-number JID. Groups, broadcast lists and newsletters are excluded. Rows are sorted by `jid`.
+Lists person contacts in ascending JID order. Groups, broadcast lists, newsletters and bots are excluded. The selected device's identity mapping determines which PN and LID entries represent one person. Linked rows are combined before the total and page are calculated. Each name is kept in its own field; fields with blank values are omitted.
 
 ### Example
 
@@ -490,9 +627,11 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\UserApi(
     $config
 );
 $x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+$limit = 0; // int | Maximum number of matching items to return. Omit it or send 0 to return every item from `offset` onwards.
+$offset = 0; // int | Number of matching items to skip.
 
 try {
-    $result = $apiInstance->userMyContactsDetailed($x_device_id);
+    $result = $apiInstance->userMyContactsDetailed($x_device_id, $limit, $offset);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling UserApi->userMyContactsDetailed: ', $e->getMessage(), PHP_EOL;
@@ -504,6 +643,8 @@ try {
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
 | **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+| **limit** | **int**| Maximum number of matching items to return. Omit it or send 0 to return every item from &#x60;offset&#x60; onwards. | [optional] [default to 0] |
+| **offset** | **int**| Number of matching items to skip. | [optional] [default to 0] |
 
 ### Return type
 
@@ -525,12 +666,12 @@ try {
 ## `userMyGroups()`
 
 ```php
-userMyGroups($x_device_id): \SdkWhatsappWebMultiDevice\Model\UserGroupResponse
+userMyGroups($x_device_id, $search, $limit, $offset): \SdkWhatsappWebMultiDevice\Model\UserGroupResponse
 ```
 
-User My List Groups
+List joined groups
 
-Get all groups that the authenticated user has joined.  ⚠️ **Known Limitation**: This endpoint returns a maximum of 500 groups due to a WhatsApp protocol limitation. The underlying whatsmeow library's `GetJoinedGroups()` function sends a single query to WhatsApp servers, which enforces this limit. This is not a bug in this API - it's a constraint imposed by WhatsApp's multi-device protocol. Users with more than 500 groups will only receive the first 500 groups.  For more details, see: https://github.com/tulir/whatsmeow/blob/main/group.go
+Read group summaries for the selected account. Groups are ordered by case-insensitive name, then JID. Use GET /group/participants to read the members of one group. WhatsApp returns the joined groups in a single upstream query; GOWA filters those results and returns all of them unless `limit` is set.
 
 ### Example
 
@@ -552,9 +693,12 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\UserApi(
     $config
 );
 $x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+$search = 'search_example'; // string | Case-insensitive substring of the group name or JID.
+$limit = 0; // int | Maximum number of matching items to return. Omit it or send 0 to return every item from `offset` onwards.
+$offset = 0; // int | Number of matching items to skip.
 
 try {
-    $result = $apiInstance->userMyGroups($x_device_id);
+    $result = $apiInstance->userMyGroups($x_device_id, $search, $limit, $offset);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling UserApi->userMyGroups: ', $e->getMessage(), PHP_EOL;
@@ -566,6 +710,9 @@ try {
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
 | **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+| **search** | **string**| Case-insensitive substring of the group name or JID. | [optional] |
+| **limit** | **int**| Maximum number of matching items to return. Omit it or send 0 to return every item from &#x60;offset&#x60; onwards. | [optional] [default to 0] |
+| **offset** | **int**| Number of matching items to skip. | [optional] [default to 0] |
 
 ### Return type
 
@@ -587,10 +734,12 @@ try {
 ## `userMyNewsletter()`
 
 ```php
-userMyNewsletter($x_device_id): \SdkWhatsappWebMultiDevice\Model\NewsletterResponse
+userMyNewsletter($x_device_id, $limit, $offset): \SdkWhatsappWebMultiDevice\Model\NewsletterResponse
 ```
 
-User My List Groups
+List followed newsletters
+
+Returns newsletters followed by the selected device, ordered by channel JID. GOWA selects the requested rows before requesting missing subscriber counts. If a detail lookup fails, the response keeps the count from the original list.
 
 ### Example
 
@@ -612,9 +761,11 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\UserApi(
     $config
 );
 $x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+$limit = 0; // int | Maximum number of matching items to return. Omit it or send 0 to return every item from `offset` onwards.
+$offset = 0; // int | Number of matching items to skip.
 
 try {
-    $result = $apiInstance->userMyNewsletter($x_device_id);
+    $result = $apiInstance->userMyNewsletter($x_device_id, $limit, $offset);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling UserApi->userMyNewsletter: ', $e->getMessage(), PHP_EOL;
@@ -626,6 +777,8 @@ try {
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
 | **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+| **limit** | **int**| Maximum number of matching items to return. Omit it or send 0 to return every item from &#x60;offset&#x60; onwards. | [optional] [default to 0] |
+| **offset** | **int**| Number of matching items to skip. | [optional] [default to 0] |
 
 ### Return type
 
@@ -754,6 +907,68 @@ try {
 ### Return type
 
 [**\SdkWhatsappWebMultiDevice\Model\UserSubscribePresence200Response**](../Model/UserSubscribePresence200Response.md)
+
+### Authorization
+
+[basicAuth](../../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `userUnblock()`
+
+```php
+userUnblock($block_request, $x_device_id): \SdkWhatsappWebMultiDevice\Model\BlocklistResponse
+```
+
+Unblock a user
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure HTTP basic authorization: basicAuth
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
+              ->setUsername('YOUR_USERNAME')
+              ->setPassword('YOUR_PASSWORD');
+
+
+$apiInstance = new SdkWhatsappWebMultiDevice\Api\UserApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$block_request = new \SdkWhatsappWebMultiDevice\Model\BlockRequest(); // \SdkWhatsappWebMultiDevice\Model\BlockRequest
+$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+
+try {
+    $result = $apiInstance->userUnblock($block_request, $x_device_id);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling UserApi->userUnblock: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **block_request** | [**\SdkWhatsappWebMultiDevice\Model\BlockRequest**](../Model/BlockRequest.md)|  | |
+| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+
+### Return type
+
+[**\SdkWhatsappWebMultiDevice\Model\BlocklistResponse**](../Model/BlocklistResponse.md)
 
 ### Authorization
 

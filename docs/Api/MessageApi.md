@@ -10,10 +10,12 @@ All URIs are relative to http://localhost:3000, except if the operation defines 
 | [**downloadMessageMedia()**](MessageApi.md#downloadMessageMedia) | **GET** /message/{message_id}/download | Download media from message |
 | [**forwardMessage()**](MessageApi.md#forwardMessage) | **POST** /message/{message_id}/forward | Forward Message |
 | [**markMessagePlayed()**](MessageApi.md#markMessagePlayed) | **POST** /message/{message_id}/played | Mark an audio message as played |
+| [**pinMessage()**](MessageApi.md#pinMessage) | **POST** /message/{message_id}/pin | Pin message |
 | [**reactMessage()**](MessageApi.md#reactMessage) | **POST** /message/{message_id}/reaction | Send reaction to message |
 | [**readMessage()**](MessageApi.md#readMessage) | **POST** /message/{message_id}/read | Mark as read message |
 | [**revokeMessage()**](MessageApi.md#revokeMessage) | **POST** /message/{message_id}/revoke | Revoke Message |
 | [**starMessage()**](MessageApi.md#starMessage) | **POST** /message/{message_id}/star | Star message |
+| [**unpinMessage()**](MessageApi.md#unpinMessage) | **POST** /message/{message_id}/unpin | Unpin message |
 | [**unstarMessage()**](MessageApi.md#unstarMessage) | **POST** /message/{message_id}/unstar | Unstar message |
 | [**updateMessage()**](MessageApi.md#updateMessage) | **POST** /message/{message_id}/update | Edit message by message ID before 15 minutes |
 
@@ -21,10 +23,12 @@ All URIs are relative to http://localhost:3000, except if the operation defines 
 ## `deleteMessage()`
 
 ```php
-deleteMessage($message_id, $x_device_id, $revoke_message_request): \SdkWhatsappWebMultiDevice\Model\SendResponse
+deleteMessage($message_id, $delete_message_request, $x_device_id): \SdkWhatsappWebMultiDevice\Model\GenericResponse
 ```
 
 Delete Message
+
+Delete the message for the selected account only. The message must exist in the selected device’s storage for the specified chat.
 
 ### Example
 
@@ -46,11 +50,11 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\MessageApi(
     $config
 );
 $message_id = 'message_id_example'; // string | Message ID
+$delete_message_request = new \SdkWhatsappWebMultiDevice\Model\DeleteMessageRequest(); // \SdkWhatsappWebMultiDevice\Model\DeleteMessageRequest
 $x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
-$revoke_message_request = new \SdkWhatsappWebMultiDevice\Model\RevokeMessageRequest(); // \SdkWhatsappWebMultiDevice\Model\RevokeMessageRequest
 
 try {
-    $result = $apiInstance->deleteMessage($message_id, $x_device_id, $revoke_message_request);
+    $result = $apiInstance->deleteMessage($message_id, $delete_message_request, $x_device_id);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling MessageApi->deleteMessage: ', $e->getMessage(), PHP_EOL;
@@ -62,12 +66,12 @@ try {
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
 | **message_id** | **string**| Message ID | |
+| **delete_message_request** | [**\SdkWhatsappWebMultiDevice\Model\DeleteMessageRequest**](../Model/DeleteMessageRequest.md)|  | |
 | **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
-| **revoke_message_request** | [**\SdkWhatsappWebMultiDevice\Model\RevokeMessageRequest**](../Model/RevokeMessageRequest.md)|  | [optional] |
 
 ### Return type
 
-[**\SdkWhatsappWebMultiDevice\Model\SendResponse**](../Model/SendResponse.md)
+[**\SdkWhatsappWebMultiDevice\Model\GenericResponse**](../Model/GenericResponse.md)
 
 ### Authorization
 
@@ -151,12 +155,12 @@ try {
 ## `forwardMessage()`
 
 ```php
-forwardMessage($message_id, $x_device_id, $forward_message_request): \SdkWhatsappWebMultiDevice\Model\SendResponse
+forwardMessage($message_id, $x_device_id, $idempotency_key, $forward_message_request): \SdkWhatsappWebMultiDevice\Model\SendResponse
 ```
 
 Forward Message
 
-Forward a message that exists in local chat storage to another chat by message ID. Text and standard media types (image, video, video note, audio, document, sticker) are supported. Media references are reused when possible; stale refs trigger an automatic re-upload fallback. If the source media has expired on WhatsApp's servers, the re-upload first asks the phone for the file, which needs the phone online and can take up to 30 seconds.
+Forward a message that exists in local chat storage to another chat by message ID. Text and standard media types (image, video, video note, audio, document, sticker) are supported. Media references are reused by default. Set `force_reupload` before sending if the references are stale. Forwarding media to a newsletter always re-uploads it. The forward handler does not retry with a new message ID after a missing acknowledgement. If the source media has expired on WhatsApp's servers, the re-upload first asks the phone for the file, which needs the phone online and can take up to 30 seconds.
 
 ### Example
 
@@ -179,10 +183,11 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\MessageApi(
 );
 $message_id = 3EB0123456789ABCDEF; // string | Source message ID from chat storage
 $x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+$idempotency_key = order-1042-confirmation; // string | Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable ASCII characters) and the sending account, so a repeat with the same key returns the first send's `message_id` without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour memory window returns 409 IDEMPOTENCY_KEY_REUSED. Remembered in memory for 24 hours and, with chat storage on, in the message history. For scheduled sends, the key is scoped to the device slot. Repeating the key for the same recipient returns the original `schedule_id` and times while the schedule is retained, even after a restart or cancellation. Changing the recipient returns 409 IDEMPOTENCY_KEY_REUSED. Use a fresh key for each new schedule.
 $forward_message_request = new \SdkWhatsappWebMultiDevice\Model\ForwardMessageRequest(); // \SdkWhatsappWebMultiDevice\Model\ForwardMessageRequest
 
 try {
-    $result = $apiInstance->forwardMessage($message_id, $x_device_id, $forward_message_request);
+    $result = $apiInstance->forwardMessage($message_id, $x_device_id, $idempotency_key, $forward_message_request);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling MessageApi->forwardMessage: ', $e->getMessage(), PHP_EOL;
@@ -195,6 +200,7 @@ try {
 | ------------- | ------------- | ------------- | ------------- |
 | **message_id** | **string**| Source message ID from chat storage | |
 | **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+| **idempotency_key** | **string**| Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable ASCII characters) and the sending account, so a repeat with the same key returns the first send&#39;s &#x60;message_id&#x60; without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour memory window returns 409 IDEMPOTENCY_KEY_REUSED. Remembered in memory for 24 hours and, with chat storage on, in the message history. For scheduled sends, the key is scoped to the device slot. Repeating the key for the same recipient returns the original &#x60;schedule_id&#x60; and times while the schedule is retained, even after a restart or cancellation. Changing the recipient returns 409 IDEMPOTENCY_KEY_REUSED. Use a fresh key for each new schedule. | [optional] |
 | **forward_message_request** | [**\SdkWhatsappWebMultiDevice\Model\ForwardMessageRequest**](../Model/ForwardMessageRequest.md)|  | [optional] |
 
 ### Return type
@@ -261,6 +267,72 @@ try {
 | ------------- | ------------- | ------------- | ------------- |
 | **message_id** | **string**| Message ID | |
 | **mark_message_played_request** | [**\SdkWhatsappWebMultiDevice\Model\MarkMessagePlayedRequest**](../Model/MarkMessagePlayedRequest.md)|  | |
+| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+
+### Return type
+
+[**\SdkWhatsappWebMultiDevice\Model\SendResponse**](../Model/SendResponse.md)
+
+### Authorization
+
+[basicAuth](../../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `pinMessage()`
+
+```php
+pinMessage($message_id, $pin_message_request, $x_device_id): \SdkWhatsappWebMultiDevice\Model\SendResponse
+```
+
+Pin message
+
+Request that WhatsApp pin a message for everyone in the chat. The target must exist in the selected device’s chat storage. Group permissions may restrict pinning.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure HTTP basic authorization: basicAuth
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
+              ->setUsername('YOUR_USERNAME')
+              ->setPassword('YOUR_PASSWORD');
+
+
+$apiInstance = new SdkWhatsappWebMultiDevice\Api\MessageApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$message_id = 'message_id_example'; // string | Message ID
+$pin_message_request = new \SdkWhatsappWebMultiDevice\Model\PinMessageRequest(); // \SdkWhatsappWebMultiDevice\Model\PinMessageRequest
+$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+
+try {
+    $result = $apiInstance->pinMessage($message_id, $pin_message_request, $x_device_id);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling MessageApi->pinMessage: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **message_id** | **string**| Message ID | |
+| **pin_message_request** | [**\SdkWhatsappWebMultiDevice\Model\PinMessageRequest**](../Model/PinMessageRequest.md)|  | |
 | **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
 
 ### Return type
@@ -477,10 +549,12 @@ try {
 ## `starMessage()`
 
 ```php
-starMessage($message_id, $x_device_id, $read_message_request): \SdkWhatsappWebMultiDevice\Model\GenericResponse
+starMessage($message_id, $star_message_request, $x_device_id): \SdkWhatsappWebMultiDevice\Model\GenericResponse
 ```
 
 Star message
+
+Star a message. The message must exist in the selected device’s storage for the specified chat.
 
 ### Example
 
@@ -502,11 +576,11 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\MessageApi(
     $config
 );
 $message_id = 'message_id_example'; // string | Message ID
+$star_message_request = new \SdkWhatsappWebMultiDevice\Model\StarMessageRequest(); // \SdkWhatsappWebMultiDevice\Model\StarMessageRequest
 $x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
-$read_message_request = new \SdkWhatsappWebMultiDevice\Model\ReadMessageRequest(); // \SdkWhatsappWebMultiDevice\Model\ReadMessageRequest
 
 try {
-    $result = $apiInstance->starMessage($message_id, $x_device_id, $read_message_request);
+    $result = $apiInstance->starMessage($message_id, $star_message_request, $x_device_id);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling MessageApi->starMessage: ', $e->getMessage(), PHP_EOL;
@@ -518,8 +592,8 @@ try {
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
 | **message_id** | **string**| Message ID | |
+| **star_message_request** | [**\SdkWhatsappWebMultiDevice\Model\StarMessageRequest**](../Model/StarMessageRequest.md)|  | |
 | **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
-| **read_message_request** | [**\SdkWhatsappWebMultiDevice\Model\ReadMessageRequest**](../Model/ReadMessageRequest.md)|  | [optional] |
 
 ### Return type
 
@@ -538,13 +612,15 @@ try {
 [[Back to Model list]](../../README.md#models)
 [[Back to README]](../../README.md)
 
-## `unstarMessage()`
+## `unpinMessage()`
 
 ```php
-unstarMessage($message_id, $x_device_id, $read_message_request): \SdkWhatsappWebMultiDevice\Model\GenericResponse
+unpinMessage($message_id, $star_message_request, $x_device_id): \SdkWhatsappWebMultiDevice\Model\SendResponse
 ```
 
-Unstar message
+Unpin message
+
+Request that WhatsApp unpin a message for everyone in the chat. The target must exist in the selected device’s chat storage.
 
 ### Example
 
@@ -566,11 +642,77 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\MessageApi(
     $config
 );
 $message_id = 'message_id_example'; // string | Message ID
+$star_message_request = new \SdkWhatsappWebMultiDevice\Model\StarMessageRequest(); // \SdkWhatsappWebMultiDevice\Model\StarMessageRequest
 $x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
-$read_message_request = new \SdkWhatsappWebMultiDevice\Model\ReadMessageRequest(); // \SdkWhatsappWebMultiDevice\Model\ReadMessageRequest
 
 try {
-    $result = $apiInstance->unstarMessage($message_id, $x_device_id, $read_message_request);
+    $result = $apiInstance->unpinMessage($message_id, $star_message_request, $x_device_id);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling MessageApi->unpinMessage: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **message_id** | **string**| Message ID | |
+| **star_message_request** | [**\SdkWhatsappWebMultiDevice\Model\StarMessageRequest**](../Model/StarMessageRequest.md)|  | |
+| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+
+### Return type
+
+[**\SdkWhatsappWebMultiDevice\Model\SendResponse**](../Model/SendResponse.md)
+
+### Authorization
+
+[basicAuth](../../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `unstarMessage()`
+
+```php
+unstarMessage($message_id, $star_message_request, $x_device_id): \SdkWhatsappWebMultiDevice\Model\GenericResponse
+```
+
+Unstar message
+
+Remove the star from a message. The message must exist in the selected device’s storage for the specified chat.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure HTTP basic authorization: basicAuth
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
+              ->setUsername('YOUR_USERNAME')
+              ->setPassword('YOUR_PASSWORD');
+
+
+$apiInstance = new SdkWhatsappWebMultiDevice\Api\MessageApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$message_id = 'message_id_example'; // string | Message ID
+$star_message_request = new \SdkWhatsappWebMultiDevice\Model\StarMessageRequest(); // \SdkWhatsappWebMultiDevice\Model\StarMessageRequest
+$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+
+try {
+    $result = $apiInstance->unstarMessage($message_id, $star_message_request, $x_device_id);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling MessageApi->unstarMessage: ', $e->getMessage(), PHP_EOL;
@@ -582,8 +724,8 @@ try {
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
 | **message_id** | **string**| Message ID | |
+| **star_message_request** | [**\SdkWhatsappWebMultiDevice\Model\StarMessageRequest**](../Model/StarMessageRequest.md)|  | |
 | **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
-| **read_message_request** | [**\SdkWhatsappWebMultiDevice\Model\ReadMessageRequest**](../Model/ReadMessageRequest.md)|  | [optional] |
 
 ### Return type
 

@@ -12,5 +12,8 @@ Name | Type | Description | Notes
 **max_image_size** | **int** | Max image upload size in bytes | [optional]
 **chatwoot_enabled** | **bool** | Whether Chatwoot integration routes are registered | [optional]
 **scheduled_sends** | **bool** | Whether send endpoints accept schedule fields and the /send/schedules routes exist | [optional]
+**device_proxy** | **bool** | Whether devices accept their own proxy (proxy_url on POST /devices and the /devices/{device_id}/proxy routes). Absent before v10. | [optional]
+**login_code_body** | **bool** | Whether the pairing phone number can be sent in the request body. | [optional]
+**webhook_headers** | **bool** | Whether device webhooks accept webhook_headers and several comma-separated URLs. Absent before v10. | [optional]
 
 [[Back to Model list]](../../README.md#models) [[Back to API list]](../../README.md#endpoints) [[Back to README]](../../README.md)

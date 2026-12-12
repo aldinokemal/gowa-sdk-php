@@ -4,7 +4,6 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**status** | **int** |  | [optional]
 **code** | **string** |  | [optional]
 **message** | **string** |  | [optional]
 **results** | [**\SdkWhatsappWebMultiDevice\Model\UserSubscribePresence200ResponseResults**](UserSubscribePresence200ResponseResults.md) |  | [optional]

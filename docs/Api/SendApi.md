@@ -185,8 +185,8 @@ $x_device_id = my-device-id; // string | Device identifier for multi-device supp
 $status = 'status_example'; // string | Only schedules in this status
 $search = 'search_example'; // string | Match the recipient or the message text
 $message_type = 'message_type_example'; // string | Only this kind of scheduled send
-$limit = 25; // int | Maximum number of schedules to return
-$offset = 0; // int | Number of schedules to skip (for pagination)
+$limit = 25; // int | Maximum number of matching items to return.
+$offset = 0; // int | Number of matching items to skip.
 
 try {
     $result = $apiInstance->listScheduledSends($x_device_id, $status, $search, $message_type, $limit, $offset);
@@ -204,8 +204,8 @@ try {
 | **status** | **string**| Only schedules in this status | [optional] |
 | **search** | **string**| Match the recipient or the message text | [optional] |
 | **message_type** | **string**| Only this kind of scheduled send | [optional] |
-| **limit** | **int**| Maximum number of schedules to return | [optional] [default to 25] |
-| **offset** | **int**| Number of schedules to skip (for pagination) | [optional] [default to 0] |
+| **limit** | **int**| Maximum number of matching items to return. | [optional] [default to 25] |
+| **offset** | **int**| Number of matching items to skip. | [optional] [default to 0] |
 
 ### Return type
 
@@ -355,7 +355,7 @@ try {
 ## `sendAudio()`
 
 ```php
-sendAudio($x_device_id, $scheduled_at, $timezone, $recurrence, $weekdays, $day_of_month, $end_at, $occurrence_limit, $phone, $audio, $audio_url, $ptt, $reply_message_id, $is_forwarded, $duration): \SdkWhatsappWebMultiDevice\Model\SendResponse
+sendAudio($x_device_id, $idempotency_key, $scheduled_at, $timezone, $recurrence, $weekdays, $day_of_month, $end_at, $occurrence_limit, $phone, $audio, $audio_url, $ptt, $reply_message_id, $is_forwarded, $duration): \SdkWhatsappWebMultiDevice\Model\SendResponse
 ```
 
 Send Audio
@@ -380,6 +380,7 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\SendApi(
     $config
 );
 $x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+$idempotency_key = order-1042-confirmation; // string | Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable ASCII characters) and the sending account, so a repeat with the same key returns the first send's `message_id` without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour memory window returns 409 IDEMPOTENCY_KEY_REUSED. Remembered in memory for 24 hours and, with chat storage on, in the message history. For scheduled sends, the key is scoped to the device slot. Repeating the key for the same recipient returns the original `schedule_id` and times while the schedule is retained, even after a restart or cancellation. Changing the recipient returns 409 IDEMPOTENCY_KEY_REUSED. Use a fresh key for each new schedule.
 $scheduled_at = new \DateTime('2013-10-20T19:20:30+01:00'); // \DateTime | RFC3339 time of the first send. Must be in the future. The first send always happens at this time, even if it falls outside `weekdays` or `day_of_month`; those set the repeats that follow.
 $timezone = 'timezone_example'; // string | IANA timezone used to compute recurring runs. Required when scheduled_at is set.
 $recurrence = 'once'; // string | How often to repeat the send
@@ -389,14 +390,14 @@ $end_at = new \DateTime('2013-10-20T19:20:30+01:00'); // \DateTime | Recurring o
 $occurrence_limit = 56; // int | Recurring only. Stop after this many sends.
 $phone = 'phone_example'; // string | Phone number with country code
 $audio = '/path/to/file.txt'; // \SplFileObject | Audio to send
-$audio_url = 'audio_url_example'; // string | Audio URL to send
+$audio_url = 'audio_url_example'; // string | Supply exactly one of `audio` or `audio_url`. The URL must use HTTP or HTTPS. Both sources use the `max_file_size` limit from `/app/info`.
 $ptt = True; // bool | Send as a WhatsApp voice note. When true, ffmpeg is required to transcode to OGG Opus.
 $reply_message_id = 'reply_message_id_example'; // string | Message ID that you want reply
 $is_forwarded = True; // bool | Whether this is a forwarded message
 $duration = 56; // int | Disappearing message duration in seconds. Allowed values: 0 (no expiry), 86400 (24h), 604800 (7d), 7776000 (90d).
 
 try {
-    $result = $apiInstance->sendAudio($x_device_id, $scheduled_at, $timezone, $recurrence, $weekdays, $day_of_month, $end_at, $occurrence_limit, $phone, $audio, $audio_url, $ptt, $reply_message_id, $is_forwarded, $duration);
+    $result = $apiInstance->sendAudio($x_device_id, $idempotency_key, $scheduled_at, $timezone, $recurrence, $weekdays, $day_of_month, $end_at, $occurrence_limit, $phone, $audio, $audio_url, $ptt, $reply_message_id, $is_forwarded, $duration);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling SendApi->sendAudio: ', $e->getMessage(), PHP_EOL;
@@ -408,6 +409,7 @@ try {
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
 | **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+| **idempotency_key** | **string**| Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable ASCII characters) and the sending account, so a repeat with the same key returns the first send&#39;s &#x60;message_id&#x60; without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour memory window returns 409 IDEMPOTENCY_KEY_REUSED. Remembered in memory for 24 hours and, with chat storage on, in the message history. For scheduled sends, the key is scoped to the device slot. Repeating the key for the same recipient returns the original &#x60;schedule_id&#x60; and times while the schedule is retained, even after a restart or cancellation. Changing the recipient returns 409 IDEMPOTENCY_KEY_REUSED. Use a fresh key for each new schedule. | [optional] |
 | **scheduled_at** | **\DateTime**| RFC3339 time of the first send. Must be in the future. The first send always happens at this time, even if it falls outside &#x60;weekdays&#x60; or &#x60;day_of_month&#x60;; those set the repeats that follow. | [optional] |
 | **timezone** | **string**| IANA timezone used to compute recurring runs. Required when scheduled_at is set. | [optional] |
 | **recurrence** | **string**| How often to repeat the send | [optional] [default to &#39;once&#39;] |
@@ -417,7 +419,7 @@ try {
 | **occurrence_limit** | **int**| Recurring only. Stop after this many sends. | [optional] |
 | **phone** | **string**| Phone number with country code | [optional] |
 | **audio** | **\SplFileObject****\SplFileObject**| Audio to send | [optional] |
-| **audio_url** | **string**| Audio URL to send | [optional] |
+| **audio_url** | **string**| Supply exactly one of &#x60;audio&#x60; or &#x60;audio_url&#x60;. The URL must use HTTP or HTTPS. Both sources use the &#x60;max_file_size&#x60; limit from &#x60;/app/info&#x60;. | [optional] |
 | **ptt** | **bool**| Send as a WhatsApp voice note. When true, ffmpeg is required to transcode to OGG Opus. | [optional] |
 | **reply_message_id** | **string**| Message ID that you want reply | [optional] |
 | **is_forwarded** | **bool**| Whether this is a forwarded message | [optional] |
@@ -507,7 +509,7 @@ try {
 ## `sendContact()`
 
 ```php
-sendContact($x_device_id, $send_contact_request): \SdkWhatsappWebMultiDevice\Model\SendResponse
+sendContact($x_device_id, $idempotency_key, $send_contact_request): \SdkWhatsappWebMultiDevice\Model\SendResponse
 ```
 
 Send Contact
@@ -532,10 +534,11 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\SendApi(
     $config
 );
 $x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+$idempotency_key = order-1042-confirmation; // string | Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable ASCII characters) and the sending account, so a repeat with the same key returns the first send's `message_id` without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour memory window returns 409 IDEMPOTENCY_KEY_REUSED. Remembered in memory for 24 hours and, with chat storage on, in the message history. For scheduled sends, the key is scoped to the device slot. Repeating the key for the same recipient returns the original `schedule_id` and times while the schedule is retained, even after a restart or cancellation. Changing the recipient returns 409 IDEMPOTENCY_KEY_REUSED. Use a fresh key for each new schedule.
 $send_contact_request = new \SdkWhatsappWebMultiDevice\Model\SendContactRequest(); // \SdkWhatsappWebMultiDevice\Model\SendContactRequest
 
 try {
-    $result = $apiInstance->sendContact($x_device_id, $send_contact_request);
+    $result = $apiInstance->sendContact($x_device_id, $idempotency_key, $send_contact_request);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling SendApi->sendContact: ', $e->getMessage(), PHP_EOL;
@@ -547,6 +550,7 @@ try {
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
 | **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+| **idempotency_key** | **string**| Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable ASCII characters) and the sending account, so a repeat with the same key returns the first send&#39;s &#x60;message_id&#x60; without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour memory window returns 409 IDEMPOTENCY_KEY_REUSED. Remembered in memory for 24 hours and, with chat storage on, in the message history. For scheduled sends, the key is scoped to the device slot. Repeating the key for the same recipient returns the original &#x60;schedule_id&#x60; and times while the schedule is retained, even after a restart or cancellation. Changing the recipient returns 409 IDEMPOTENCY_KEY_REUSED. Use a fresh key for each new schedule. | [optional] |
 | **send_contact_request** | [**\SdkWhatsappWebMultiDevice\Model\SendContactRequest**](../Model/SendContactRequest.md)|  | [optional] |
 
 ### Return type
@@ -569,7 +573,7 @@ try {
 ## `sendFile()`
 
 ```php
-sendFile($x_device_id, $scheduled_at, $timezone, $recurrence, $weekdays, $day_of_month, $end_at, $occurrence_limit, $phone, $caption, $mentions, $reply_message_id, $file, $file_url, $is_forwarded, $duration): \SdkWhatsappWebMultiDevice\Model\SendResponse
+sendFile($x_device_id, $idempotency_key, $scheduled_at, $timezone, $recurrence, $weekdays, $day_of_month, $end_at, $occurrence_limit, $phone, $caption, $mentions, $reply_message_id, $file, $file_url, $is_forwarded, $duration): \SdkWhatsappWebMultiDevice\Model\SendResponse
 ```
 
 Send File
@@ -594,6 +598,7 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\SendApi(
     $config
 );
 $x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+$idempotency_key = order-1042-confirmation; // string | Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable ASCII characters) and the sending account, so a repeat with the same key returns the first send's `message_id` without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour memory window returns 409 IDEMPOTENCY_KEY_REUSED. Remembered in memory for 24 hours and, with chat storage on, in the message history. For scheduled sends, the key is scoped to the device slot. Repeating the key for the same recipient returns the original `schedule_id` and times while the schedule is retained, even after a restart or cancellation. Changing the recipient returns 409 IDEMPOTENCY_KEY_REUSED. Use a fresh key for each new schedule.
 $scheduled_at = new \DateTime('2013-10-20T19:20:30+01:00'); // \DateTime | RFC3339 time of the first send. Must be in the future. The first send always happens at this time, even if it falls outside `weekdays` or `day_of_month`; those set the repeats that follow.
 $timezone = 'timezone_example'; // string | IANA timezone used to compute recurring runs. Required when scheduled_at is set.
 $recurrence = 'once'; // string | How often to repeat the send
@@ -606,12 +611,12 @@ $caption = 'caption_example'; // string | Caption to send
 $mentions = array('mentions_example'); // string[] | List of phone numbers to mention (ghost mentions - no @ required in caption). `@phone` in the caption is also mentioned. Use special keyword \\\"@everyone\\\" to mention all group participants. Send one `mentions` form field per entry.
 $reply_message_id = 'reply_message_id_example'; // string | Message ID that you want reply
 $file = '/path/to/file.txt'; // \SplFileObject | File to send
-$file_url = 'file_url_example'; // string | File URL to download and send
+$file_url = 'file_url_example'; // string | Supply exactly one of `file` or `file_url`. The URL must use HTTP or HTTPS. Both sources use the `max_file_size` limit from `/app/info`.
 $is_forwarded = True; // bool | Whether this is a forwarded message
 $duration = 56; // int | Disappearing message duration in seconds. Allowed values: 0 (no expiry), 86400 (24h), 604800 (7d), 7776000 (90d).
 
 try {
-    $result = $apiInstance->sendFile($x_device_id, $scheduled_at, $timezone, $recurrence, $weekdays, $day_of_month, $end_at, $occurrence_limit, $phone, $caption, $mentions, $reply_message_id, $file, $file_url, $is_forwarded, $duration);
+    $result = $apiInstance->sendFile($x_device_id, $idempotency_key, $scheduled_at, $timezone, $recurrence, $weekdays, $day_of_month, $end_at, $occurrence_limit, $phone, $caption, $mentions, $reply_message_id, $file, $file_url, $is_forwarded, $duration);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling SendApi->sendFile: ', $e->getMessage(), PHP_EOL;
@@ -623,6 +628,7 @@ try {
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
 | **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+| **idempotency_key** | **string**| Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable ASCII characters) and the sending account, so a repeat with the same key returns the first send&#39;s &#x60;message_id&#x60; without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour memory window returns 409 IDEMPOTENCY_KEY_REUSED. Remembered in memory for 24 hours and, with chat storage on, in the message history. For scheduled sends, the key is scoped to the device slot. Repeating the key for the same recipient returns the original &#x60;schedule_id&#x60; and times while the schedule is retained, even after a restart or cancellation. Changing the recipient returns 409 IDEMPOTENCY_KEY_REUSED. Use a fresh key for each new schedule. | [optional] |
 | **scheduled_at** | **\DateTime**| RFC3339 time of the first send. Must be in the future. The first send always happens at this time, even if it falls outside &#x60;weekdays&#x60; or &#x60;day_of_month&#x60;; those set the repeats that follow. | [optional] |
 | **timezone** | **string**| IANA timezone used to compute recurring runs. Required when scheduled_at is set. | [optional] |
 | **recurrence** | **string**| How often to repeat the send | [optional] [default to &#39;once&#39;] |
@@ -635,7 +641,7 @@ try {
 | **mentions** | [**string[]**](../Model/string.md)| List of phone numbers to mention (ghost mentions - no @ required in caption). &#x60;@phone&#x60; in the caption is also mentioned. Use special keyword \\\&quot;@everyone\\\&quot; to mention all group participants. Send one &#x60;mentions&#x60; form field per entry. | [optional] |
 | **reply_message_id** | **string**| Message ID that you want reply | [optional] |
 | **file** | **\SplFileObject****\SplFileObject**| File to send | [optional] |
-| **file_url** | **string**| File URL to download and send | [optional] |
+| **file_url** | **string**| Supply exactly one of &#x60;file&#x60; or &#x60;file_url&#x60;. The URL must use HTTP or HTTPS. Both sources use the &#x60;max_file_size&#x60; limit from &#x60;/app/info&#x60;. | [optional] |
 | **is_forwarded** | **bool**| Whether this is a forwarded message | [optional] |
 | **duration** | **int**| Disappearing message duration in seconds. Allowed values: 0 (no expiry), 86400 (24h), 604800 (7d), 7776000 (90d). | [optional] |
 
@@ -659,7 +665,7 @@ try {
 ## `sendImage()`
 
 ```php
-sendImage($x_device_id, $scheduled_at, $timezone, $recurrence, $weekdays, $day_of_month, $end_at, $occurrence_limit, $phone, $caption, $mentions, $reply_message_id, $view_once, $image, $image_url, $compress, $hd, $duration, $is_forwarded, $allow_reshare): \SdkWhatsappWebMultiDevice\Model\SendResponse
+sendImage($x_device_id, $idempotency_key, $scheduled_at, $timezone, $recurrence, $weekdays, $day_of_month, $end_at, $occurrence_limit, $phone, $caption, $mentions, $reply_message_id, $view_once, $image, $image_url, $compress, $hd, $duration, $is_forwarded, $allow_reshare): \SdkWhatsappWebMultiDevice\Model\SendResponse
 ```
 
 Send Image
@@ -684,6 +690,7 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\SendApi(
     $config
 );
 $x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+$idempotency_key = order-1042-confirmation; // string | Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable ASCII characters) and the sending account, so a repeat with the same key returns the first send's `message_id` without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour memory window returns 409 IDEMPOTENCY_KEY_REUSED. Remembered in memory for 24 hours and, with chat storage on, in the message history. For scheduled sends, the key is scoped to the device slot. Repeating the key for the same recipient returns the original `schedule_id` and times while the schedule is retained, even after a restart or cancellation. Changing the recipient returns 409 IDEMPOTENCY_KEY_REUSED. Use a fresh key for each new schedule.
 $scheduled_at = new \DateTime('2013-10-20T19:20:30+01:00'); // \DateTime | RFC3339 time of the first send. Must be in the future. The first send always happens at this time, even if it falls outside `weekdays` or `day_of_month`; those set the repeats that follow.
 $timezone = 'timezone_example'; // string | IANA timezone used to compute recurring runs. Required when scheduled_at is set.
 $recurrence = 'once'; // string | How often to repeat the send
@@ -697,7 +704,7 @@ $mentions = array('mentions_example'); // string[] | List of phone numbers to me
 $reply_message_id = 'reply_message_id_example'; // string | Message ID that you want reply
 $view_once = True; // bool | View once
 $image = '/path/to/file.txt'; // \SplFileObject | Image to send
-$image_url = 'image_url_example'; // string | Image URL to send
+$image_url = 'image_url_example'; // string | Supply exactly one of `image` or `image_url`. The URL must use HTTP or HTTPS. Both sources use the `max_image_size` limit from `/app/info`. A supported image MIME type is sufficient for URLs without a filename extension.
 $compress = True; // bool | Compress image
 $hd = True; // bool | Send a high-definition image rendition (maximum edge 2560px). Overrides compress when true.
 $duration = 56; // int | Disappearing message duration in seconds. Allowed values: 0 (no expiry), 86400 (24h), 604800 (7d), 7776000 (90d).
@@ -705,7 +712,7 @@ $is_forwarded = True; // bool | Whether this is a forwarded message
 $allow_reshare = True; // bool | Show the reshare button to status viewers. Requires `phone` to be `status@broadcast`; GOWA rejects the field for any other recipient.
 
 try {
-    $result = $apiInstance->sendImage($x_device_id, $scheduled_at, $timezone, $recurrence, $weekdays, $day_of_month, $end_at, $occurrence_limit, $phone, $caption, $mentions, $reply_message_id, $view_once, $image, $image_url, $compress, $hd, $duration, $is_forwarded, $allow_reshare);
+    $result = $apiInstance->sendImage($x_device_id, $idempotency_key, $scheduled_at, $timezone, $recurrence, $weekdays, $day_of_month, $end_at, $occurrence_limit, $phone, $caption, $mentions, $reply_message_id, $view_once, $image, $image_url, $compress, $hd, $duration, $is_forwarded, $allow_reshare);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling SendApi->sendImage: ', $e->getMessage(), PHP_EOL;
@@ -717,6 +724,7 @@ try {
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
 | **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+| **idempotency_key** | **string**| Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable ASCII characters) and the sending account, so a repeat with the same key returns the first send&#39;s &#x60;message_id&#x60; without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour memory window returns 409 IDEMPOTENCY_KEY_REUSED. Remembered in memory for 24 hours and, with chat storage on, in the message history. For scheduled sends, the key is scoped to the device slot. Repeating the key for the same recipient returns the original &#x60;schedule_id&#x60; and times while the schedule is retained, even after a restart or cancellation. Changing the recipient returns 409 IDEMPOTENCY_KEY_REUSED. Use a fresh key for each new schedule. | [optional] |
 | **scheduled_at** | **\DateTime**| RFC3339 time of the first send. Must be in the future. The first send always happens at this time, even if it falls outside &#x60;weekdays&#x60; or &#x60;day_of_month&#x60;; those set the repeats that follow. | [optional] |
 | **timezone** | **string**| IANA timezone used to compute recurring runs. Required when scheduled_at is set. | [optional] |
 | **recurrence** | **string**| How often to repeat the send | [optional] [default to &#39;once&#39;] |
@@ -730,7 +738,7 @@ try {
 | **reply_message_id** | **string**| Message ID that you want reply | [optional] |
 | **view_once** | **bool**| View once | [optional] |
 | **image** | **\SplFileObject****\SplFileObject**| Image to send | [optional] |
-| **image_url** | **string**| Image URL to send | [optional] |
+| **image_url** | **string**| Supply exactly one of &#x60;image&#x60; or &#x60;image_url&#x60;. The URL must use HTTP or HTTPS. Both sources use the &#x60;max_image_size&#x60; limit from &#x60;/app/info&#x60;. A supported image MIME type is sufficient for URLs without a filename extension. | [optional] |
 | **compress** | **bool**| Compress image | [optional] |
 | **hd** | **bool**| Send a high-definition image rendition (maximum edge 2560px). Overrides compress when true. | [optional] |
 | **duration** | **int**| Disappearing message duration in seconds. Allowed values: 0 (no expiry), 86400 (24h), 604800 (7d), 7776000 (90d). | [optional] |
@@ -757,7 +765,7 @@ try {
 ## `sendInteractive()`
 
 ```php
-sendInteractive($interactive_send_request, $x_device_id): \SdkWhatsappWebMultiDevice\Model\SendResponse
+sendInteractive($interactive_send_request, $x_device_id, $idempotency_key): \SdkWhatsappWebMultiDevice\Model\SendResponse
 ```
 
 Send an experimental interactive message
@@ -785,9 +793,10 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\SendApi(
 );
 $interactive_send_request = {"phone":"628123456789","body":"Confirm your order?","buttons":[{"name":"quick_reply","params":{"display_text":"Confirm","id":"confirm"}}]}; // \SdkWhatsappWebMultiDevice\Model\InteractiveSendRequest
 $x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+$idempotency_key = order-1042-confirmation; // string | Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable ASCII characters) and the sending account, so a repeat with the same key returns the first send's `message_id` without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour memory window returns 409 IDEMPOTENCY_KEY_REUSED. Remembered in memory for 24 hours and, with chat storage on, in the message history. For scheduled sends, the key is scoped to the device slot. Repeating the key for the same recipient returns the original `schedule_id` and times while the schedule is retained, even after a restart or cancellation. Changing the recipient returns 409 IDEMPOTENCY_KEY_REUSED. Use a fresh key for each new schedule.
 
 try {
-    $result = $apiInstance->sendInteractive($interactive_send_request, $x_device_id);
+    $result = $apiInstance->sendInteractive($interactive_send_request, $x_device_id, $idempotency_key);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling SendApi->sendInteractive: ', $e->getMessage(), PHP_EOL;
@@ -800,6 +809,7 @@ try {
 | ------------- | ------------- | ------------- | ------------- |
 | **interactive_send_request** | [**\SdkWhatsappWebMultiDevice\Model\InteractiveSendRequest**](../Model/InteractiveSendRequest.md)|  | |
 | **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+| **idempotency_key** | **string**| Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable ASCII characters) and the sending account, so a repeat with the same key returns the first send&#39;s &#x60;message_id&#x60; without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour memory window returns 409 IDEMPOTENCY_KEY_REUSED. Remembered in memory for 24 hours and, with chat storage on, in the message history. For scheduled sends, the key is scoped to the device slot. Repeating the key for the same recipient returns the original &#x60;schedule_id&#x60; and times while the schedule is retained, even after a restart or cancellation. Changing the recipient returns 409 IDEMPOTENCY_KEY_REUSED. Use a fresh key for each new schedule. | [optional] |
 
 ### Return type
 
@@ -821,7 +831,7 @@ try {
 ## `sendLink()`
 
 ```php
-sendLink($x_device_id, $send_link_request): \SdkWhatsappWebMultiDevice\Model\SendResponse
+sendLink($x_device_id, $idempotency_key, $send_link_request): \SdkWhatsappWebMultiDevice\Model\SendResponse
 ```
 
 Send Link
@@ -846,10 +856,11 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\SendApi(
     $config
 );
 $x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+$idempotency_key = order-1042-confirmation; // string | Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable ASCII characters) and the sending account, so a repeat with the same key returns the first send's `message_id` without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour memory window returns 409 IDEMPOTENCY_KEY_REUSED. Remembered in memory for 24 hours and, with chat storage on, in the message history. For scheduled sends, the key is scoped to the device slot. Repeating the key for the same recipient returns the original `schedule_id` and times while the schedule is retained, even after a restart or cancellation. Changing the recipient returns 409 IDEMPOTENCY_KEY_REUSED. Use a fresh key for each new schedule.
 $send_link_request = new \SdkWhatsappWebMultiDevice\Model\SendLinkRequest(); // \SdkWhatsappWebMultiDevice\Model\SendLinkRequest
 
 try {
-    $result = $apiInstance->sendLink($x_device_id, $send_link_request);
+    $result = $apiInstance->sendLink($x_device_id, $idempotency_key, $send_link_request);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling SendApi->sendLink: ', $e->getMessage(), PHP_EOL;
@@ -861,6 +872,7 @@ try {
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
 | **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+| **idempotency_key** | **string**| Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable ASCII characters) and the sending account, so a repeat with the same key returns the first send&#39;s &#x60;message_id&#x60; without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour memory window returns 409 IDEMPOTENCY_KEY_REUSED. Remembered in memory for 24 hours and, with chat storage on, in the message history. For scheduled sends, the key is scoped to the device slot. Repeating the key for the same recipient returns the original &#x60;schedule_id&#x60; and times while the schedule is retained, even after a restart or cancellation. Changing the recipient returns 409 IDEMPOTENCY_KEY_REUSED. Use a fresh key for each new schedule. | [optional] |
 | **send_link_request** | [**\SdkWhatsappWebMultiDevice\Model\SendLinkRequest**](../Model/SendLinkRequest.md)|  | [optional] |
 
 ### Return type
@@ -883,7 +895,7 @@ try {
 ## `sendLocation()`
 
 ```php
-sendLocation($x_device_id, $send_location_request): \SdkWhatsappWebMultiDevice\Model\SendResponse
+sendLocation($x_device_id, $idempotency_key, $send_location_request): \SdkWhatsappWebMultiDevice\Model\SendResponse
 ```
 
 Send Location
@@ -908,10 +920,11 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\SendApi(
     $config
 );
 $x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+$idempotency_key = order-1042-confirmation; // string | Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable ASCII characters) and the sending account, so a repeat with the same key returns the first send's `message_id` without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour memory window returns 409 IDEMPOTENCY_KEY_REUSED. Remembered in memory for 24 hours and, with chat storage on, in the message history. For scheduled sends, the key is scoped to the device slot. Repeating the key for the same recipient returns the original `schedule_id` and times while the schedule is retained, even after a restart or cancellation. Changing the recipient returns 409 IDEMPOTENCY_KEY_REUSED. Use a fresh key for each new schedule.
 $send_location_request = new \SdkWhatsappWebMultiDevice\Model\SendLocationRequest(); // \SdkWhatsappWebMultiDevice\Model\SendLocationRequest
 
 try {
-    $result = $apiInstance->sendLocation($x_device_id, $send_location_request);
+    $result = $apiInstance->sendLocation($x_device_id, $idempotency_key, $send_location_request);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling SendApi->sendLocation: ', $e->getMessage(), PHP_EOL;
@@ -923,6 +936,7 @@ try {
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
 | **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+| **idempotency_key** | **string**| Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable ASCII characters) and the sending account, so a repeat with the same key returns the first send&#39;s &#x60;message_id&#x60; without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour memory window returns 409 IDEMPOTENCY_KEY_REUSED. Remembered in memory for 24 hours and, with chat storage on, in the message history. For scheduled sends, the key is scoped to the device slot. Repeating the key for the same recipient returns the original &#x60;schedule_id&#x60; and times while the schedule is retained, even after a restart or cancellation. Changing the recipient returns 409 IDEMPOTENCY_KEY_REUSED. Use a fresh key for each new schedule. | [optional] |
 | **send_location_request** | [**\SdkWhatsappWebMultiDevice\Model\SendLocationRequest**](../Model/SendLocationRequest.md)|  | [optional] |
 
 ### Return type
@@ -945,7 +959,7 @@ try {
 ## `sendMessage()`
 
 ```php
-sendMessage($x_device_id, $send_message_request): \SdkWhatsappWebMultiDevice\Model\SendResponse
+sendMessage($x_device_id, $idempotency_key, $send_message_request): \SdkWhatsappWebMultiDevice\Model\SendResponse
 ```
 
 Send Message
@@ -970,10 +984,11 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\SendApi(
     $config
 );
 $x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+$idempotency_key = order-1042-confirmation; // string | Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable ASCII characters) and the sending account, so a repeat with the same key returns the first send's `message_id` without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour memory window returns 409 IDEMPOTENCY_KEY_REUSED. Remembered in memory for 24 hours and, with chat storage on, in the message history. For scheduled sends, the key is scoped to the device slot. Repeating the key for the same recipient returns the original `schedule_id` and times while the schedule is retained, even after a restart or cancellation. Changing the recipient returns 409 IDEMPOTENCY_KEY_REUSED. Use a fresh key for each new schedule.
 $send_message_request = new \SdkWhatsappWebMultiDevice\Model\SendMessageRequest(); // \SdkWhatsappWebMultiDevice\Model\SendMessageRequest
 
 try {
-    $result = $apiInstance->sendMessage($x_device_id, $send_message_request);
+    $result = $apiInstance->sendMessage($x_device_id, $idempotency_key, $send_message_request);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling SendApi->sendMessage: ', $e->getMessage(), PHP_EOL;
@@ -985,6 +1000,7 @@ try {
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
 | **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+| **idempotency_key** | **string**| Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable ASCII characters) and the sending account, so a repeat with the same key returns the first send&#39;s &#x60;message_id&#x60; without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour memory window returns 409 IDEMPOTENCY_KEY_REUSED. Remembered in memory for 24 hours and, with chat storage on, in the message history. For scheduled sends, the key is scoped to the device slot. Repeating the key for the same recipient returns the original &#x60;schedule_id&#x60; and times while the schedule is retained, even after a restart or cancellation. Changing the recipient returns 409 IDEMPOTENCY_KEY_REUSED. Use a fresh key for each new schedule. | [optional] |
 | **send_message_request** | [**\SdkWhatsappWebMultiDevice\Model\SendMessageRequest**](../Model/SendMessageRequest.md)|  | [optional] |
 
 ### Return type
@@ -1007,7 +1023,7 @@ try {
 ## `sendPoll()`
 
 ```php
-sendPoll($send_poll_request, $x_device_id): \SdkWhatsappWebMultiDevice\Model\SendResponse
+sendPoll($send_poll_request, $x_device_id, $idempotency_key): \SdkWhatsappWebMultiDevice\Model\SendResponse
 ```
 
 Send Poll / Vote
@@ -1033,9 +1049,10 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\SendApi(
 );
 $send_poll_request = new \SdkWhatsappWebMultiDevice\Model\SendPollRequest(); // \SdkWhatsappWebMultiDevice\Model\SendPollRequest
 $x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+$idempotency_key = order-1042-confirmation; // string | Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable ASCII characters) and the sending account, so a repeat with the same key returns the first send's `message_id` without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour memory window returns 409 IDEMPOTENCY_KEY_REUSED. Remembered in memory for 24 hours and, with chat storage on, in the message history. For scheduled sends, the key is scoped to the device slot. Repeating the key for the same recipient returns the original `schedule_id` and times while the schedule is retained, even after a restart or cancellation. Changing the recipient returns 409 IDEMPOTENCY_KEY_REUSED. Use a fresh key for each new schedule.
 
 try {
-    $result = $apiInstance->sendPoll($send_poll_request, $x_device_id);
+    $result = $apiInstance->sendPoll($send_poll_request, $x_device_id, $idempotency_key);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling SendApi->sendPoll: ', $e->getMessage(), PHP_EOL;
@@ -1048,6 +1065,7 @@ try {
 | ------------- | ------------- | ------------- | ------------- |
 | **send_poll_request** | [**\SdkWhatsappWebMultiDevice\Model\SendPollRequest**](../Model/SendPollRequest.md)|  | |
 | **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+| **idempotency_key** | **string**| Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable ASCII characters) and the sending account, so a repeat with the same key returns the first send&#39;s &#x60;message_id&#x60; without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour memory window returns 409 IDEMPOTENCY_KEY_REUSED. Remembered in memory for 24 hours and, with chat storage on, in the message history. For scheduled sends, the key is scoped to the device slot. Repeating the key for the same recipient returns the original &#x60;schedule_id&#x60; and times while the schedule is retained, even after a restart or cancellation. Changing the recipient returns 409 IDEMPOTENCY_KEY_REUSED. Use a fresh key for each new schedule. | [optional] |
 
 ### Return type
 
@@ -1131,12 +1149,12 @@ try {
 ## `sendSticker()`
 
 ```php
-sendSticker($x_device_id, $scheduled_at, $timezone, $recurrence, $weekdays, $day_of_month, $end_at, $occurrence_limit, $phone, $sticker, $sticker_url, $duration, $reply_message_id, $is_forwarded): \SdkWhatsappWebMultiDevice\Model\SendResponse
+sendSticker($x_device_id, $idempotency_key, $scheduled_at, $timezone, $recurrence, $weekdays, $day_of_month, $end_at, $occurrence_limit, $phone, $sticker, $sticker_url, $duration, $reply_message_id, $is_forwarded): \SdkWhatsappWebMultiDevice\Model\SendResponse
 ```
 
 Send Sticker
 
-Send sticker with automatic conversion to WebP format
+Send an image as a WebP sticker. Animated GIF uploads and GIF URLs are converted using FFmpeg and webpmux. Single-frame GIFs produce static stickers. GIF input is limited to the configured image byte limit, 300 frames and 40 million cumulative canvas pixels. Animated WebP stickers must be 512×512 pixels, under 500 KiB and at most 10 seconds long.
 
 ### Example
 
@@ -1158,6 +1176,7 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\SendApi(
     $config
 );
 $x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+$idempotency_key = order-1042-confirmation; // string | Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable ASCII characters) and the sending account, so a repeat with the same key returns the first send's `message_id` without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour memory window returns 409 IDEMPOTENCY_KEY_REUSED. Remembered in memory for 24 hours and, with chat storage on, in the message history. For scheduled sends, the key is scoped to the device slot. Repeating the key for the same recipient returns the original `schedule_id` and times while the schedule is retained, even after a restart or cancellation. Changing the recipient returns 409 IDEMPOTENCY_KEY_REUSED. Use a fresh key for each new schedule.
 $scheduled_at = new \DateTime('2013-10-20T19:20:30+01:00'); // \DateTime | RFC3339 time of the first send. Must be in the future. The first send always happens at this time, even if it falls outside `weekdays` or `day_of_month`; those set the repeats that follow.
 $timezone = 'timezone_example'; // string | IANA timezone used to compute recurring runs. Required when scheduled_at is set.
 $recurrence = 'once'; // string | How often to repeat the send
@@ -1167,13 +1186,13 @@ $end_at = new \DateTime('2013-10-20T19:20:30+01:00'); // \DateTime | Recurring o
 $occurrence_limit = 56; // int | Recurring only. Stop after this many sends.
 $phone = 'phone_example'; // string | Phone number with country code
 $sticker = '/path/to/file.txt'; // \SplFileObject | Sticker image file (jpg/jpeg/png/webp/gif)
-$sticker_url = 'sticker_url_example'; // string | URL of sticker image to send
+$sticker_url = 'sticker_url_example'; // string | Supply exactly one of `sticker` or `sticker_url`. The URL must use HTTP or HTTPS. Both sources use the `max_image_size` limit from `/app/info`. A supported image MIME type is sufficient for URLs without a filename extension.
 $duration = 56; // int | Disappearing message duration in seconds. Allowed values: 0 (no expiry), 86400 (24h), 604800 (7d), 7776000 (90d).
 $reply_message_id = 'reply_message_id_example'; // string | Message ID that you want reply
 $is_forwarded = True; // bool | Whether this is a forwarded sticker
 
 try {
-    $result = $apiInstance->sendSticker($x_device_id, $scheduled_at, $timezone, $recurrence, $weekdays, $day_of_month, $end_at, $occurrence_limit, $phone, $sticker, $sticker_url, $duration, $reply_message_id, $is_forwarded);
+    $result = $apiInstance->sendSticker($x_device_id, $idempotency_key, $scheduled_at, $timezone, $recurrence, $weekdays, $day_of_month, $end_at, $occurrence_limit, $phone, $sticker, $sticker_url, $duration, $reply_message_id, $is_forwarded);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling SendApi->sendSticker: ', $e->getMessage(), PHP_EOL;
@@ -1185,6 +1204,7 @@ try {
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
 | **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+| **idempotency_key** | **string**| Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable ASCII characters) and the sending account, so a repeat with the same key returns the first send&#39;s &#x60;message_id&#x60; without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour memory window returns 409 IDEMPOTENCY_KEY_REUSED. Remembered in memory for 24 hours and, with chat storage on, in the message history. For scheduled sends, the key is scoped to the device slot. Repeating the key for the same recipient returns the original &#x60;schedule_id&#x60; and times while the schedule is retained, even after a restart or cancellation. Changing the recipient returns 409 IDEMPOTENCY_KEY_REUSED. Use a fresh key for each new schedule. | [optional] |
 | **scheduled_at** | **\DateTime**| RFC3339 time of the first send. Must be in the future. The first send always happens at this time, even if it falls outside &#x60;weekdays&#x60; or &#x60;day_of_month&#x60;; those set the repeats that follow. | [optional] |
 | **timezone** | **string**| IANA timezone used to compute recurring runs. Required when scheduled_at is set. | [optional] |
 | **recurrence** | **string**| How often to repeat the send | [optional] [default to &#39;once&#39;] |
@@ -1194,7 +1214,7 @@ try {
 | **occurrence_limit** | **int**| Recurring only. Stop after this many sends. | [optional] |
 | **phone** | **string**| Phone number with country code | [optional] |
 | **sticker** | **\SplFileObject****\SplFileObject**| Sticker image file (jpg/jpeg/png/webp/gif) | [optional] |
-| **sticker_url** | **string**| URL of sticker image to send | [optional] |
+| **sticker_url** | **string**| Supply exactly one of &#x60;sticker&#x60; or &#x60;sticker_url&#x60;. The URL must use HTTP or HTTPS. Both sources use the &#x60;max_image_size&#x60; limit from &#x60;/app/info&#x60;. A supported image MIME type is sufficient for URLs without a filename extension. | [optional] |
 | **duration** | **int**| Disappearing message duration in seconds. Allowed values: 0 (no expiry), 86400 (24h), 604800 (7d), 7776000 (90d). | [optional] |
 | **reply_message_id** | **string**| Message ID that you want reply | [optional] |
 | **is_forwarded** | **bool**| Whether this is a forwarded sticker | [optional] |
@@ -1219,7 +1239,7 @@ try {
 ## `sendVideo()`
 
 ```php
-sendVideo($x_device_id, $scheduled_at, $timezone, $recurrence, $weekdays, $day_of_month, $end_at, $occurrence_limit, $phone, $caption, $mentions, $reply_message_id, $view_once, $video, $video_url, $compress, $hd, $gif_playback, $duration, $is_forwarded, $allow_reshare): \SdkWhatsappWebMultiDevice\Model\SendResponse
+sendVideo($x_device_id, $idempotency_key, $scheduled_at, $timezone, $recurrence, $weekdays, $day_of_month, $end_at, $occurrence_limit, $phone, $caption, $mentions, $reply_message_id, $view_once, $video, $video_url, $compress, $hd, $gif_playback, $duration, $is_forwarded, $allow_reshare): \SdkWhatsappWebMultiDevice\Model\SendResponse
 ```
 
 Send Video
@@ -1244,6 +1264,7 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\SendApi(
     $config
 );
 $x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+$idempotency_key = order-1042-confirmation; // string | Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable ASCII characters) and the sending account, so a repeat with the same key returns the first send's `message_id` without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour memory window returns 409 IDEMPOTENCY_KEY_REUSED. Remembered in memory for 24 hours and, with chat storage on, in the message history. For scheduled sends, the key is scoped to the device slot. Repeating the key for the same recipient returns the original `schedule_id` and times while the schedule is retained, even after a restart or cancellation. Changing the recipient returns 409 IDEMPOTENCY_KEY_REUSED. Use a fresh key for each new schedule.
 $scheduled_at = new \DateTime('2013-10-20T19:20:30+01:00'); // \DateTime | RFC3339 time of the first send. Must be in the future. The first send always happens at this time, even if it falls outside `weekdays` or `day_of_month`; those set the repeats that follow.
 $timezone = 'timezone_example'; // string | IANA timezone used to compute recurring runs. Required when scheduled_at is set.
 $recurrence = 'once'; // string | How often to repeat the send
@@ -1257,7 +1278,7 @@ $mentions = array('mentions_example'); // string[] | List of phone numbers to me
 $reply_message_id = 'reply_message_id_example'; // string | Message ID that you want reply
 $view_once = True; // bool | View once
 $video = '/path/to/file.txt'; // \SplFileObject | Video to send
-$video_url = 'video_url_example'; // string | Video URL to send
+$video_url = 'video_url_example'; // string | Supply exactly one of `video` or `video_url`. The URL must use HTTP or HTTPS. Both sources use the `max_video_size` limit from `/app/info`.
 $compress = True; // bool | Compress video
 $hd = True; // bool | Send an H.264 8-bit YUV 4:2:0 high-definition video rendition at CRF 23, capped at 1280x1280 while preserving aspect ratio and avoiding upscaling. Overrides compress when true.
 $gif_playback = True; // bool | Display video as GIF (looping, silent, autoplay)
@@ -1266,7 +1287,7 @@ $is_forwarded = True; // bool | Whether this is a forwarded message
 $allow_reshare = True; // bool | Show the reshare button to status viewers. Requires `phone` to be `status@broadcast`; GOWA rejects the field for any other recipient.
 
 try {
-    $result = $apiInstance->sendVideo($x_device_id, $scheduled_at, $timezone, $recurrence, $weekdays, $day_of_month, $end_at, $occurrence_limit, $phone, $caption, $mentions, $reply_message_id, $view_once, $video, $video_url, $compress, $hd, $gif_playback, $duration, $is_forwarded, $allow_reshare);
+    $result = $apiInstance->sendVideo($x_device_id, $idempotency_key, $scheduled_at, $timezone, $recurrence, $weekdays, $day_of_month, $end_at, $occurrence_limit, $phone, $caption, $mentions, $reply_message_id, $view_once, $video, $video_url, $compress, $hd, $gif_playback, $duration, $is_forwarded, $allow_reshare);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling SendApi->sendVideo: ', $e->getMessage(), PHP_EOL;
@@ -1278,6 +1299,7 @@ try {
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
 | **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+| **idempotency_key** | **string**| Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable ASCII characters) and the sending account, so a repeat with the same key returns the first send&#39;s &#x60;message_id&#x60; without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour memory window returns 409 IDEMPOTENCY_KEY_REUSED. Remembered in memory for 24 hours and, with chat storage on, in the message history. For scheduled sends, the key is scoped to the device slot. Repeating the key for the same recipient returns the original &#x60;schedule_id&#x60; and times while the schedule is retained, even after a restart or cancellation. Changing the recipient returns 409 IDEMPOTENCY_KEY_REUSED. Use a fresh key for each new schedule. | [optional] |
 | **scheduled_at** | **\DateTime**| RFC3339 time of the first send. Must be in the future. The first send always happens at this time, even if it falls outside &#x60;weekdays&#x60; or &#x60;day_of_month&#x60;; those set the repeats that follow. | [optional] |
 | **timezone** | **string**| IANA timezone used to compute recurring runs. Required when scheduled_at is set. | [optional] |
 | **recurrence** | **string**| How often to repeat the send | [optional] [default to &#39;once&#39;] |
@@ -1291,7 +1313,7 @@ try {
 | **reply_message_id** | **string**| Message ID that you want reply | [optional] |
 | **view_once** | **bool**| View once | [optional] |
 | **video** | **\SplFileObject****\SplFileObject**| Video to send | [optional] |
-| **video_url** | **string**| Video URL to send | [optional] |
+| **video_url** | **string**| Supply exactly one of &#x60;video&#x60; or &#x60;video_url&#x60;. The URL must use HTTP or HTTPS. Both sources use the &#x60;max_video_size&#x60; limit from &#x60;/app/info&#x60;. | [optional] |
 | **compress** | **bool**| Compress video | [optional] |
 | **hd** | **bool**| Send an H.264 8-bit YUV 4:2:0 high-definition video rendition at CRF 23, capped at 1280x1280 while preserving aspect ratio and avoiding upscaling. Overrides compress when true. | [optional] |
 | **gif_playback** | **bool**| Display video as GIF (looping, silent, autoplay) | [optional] |

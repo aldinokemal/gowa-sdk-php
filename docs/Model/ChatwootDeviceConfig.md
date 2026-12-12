@@ -9,7 +9,7 @@ Name | Type | Description | Notes
 **chatwoot_url** | **string** |  | [optional]
 **account_id** | **int** |  | [optional]
 **inbox_id** | **int** |  | [optional]
-**api_token** | **string** | Masked; only the last 4 characters are revealed | [optional]
+**api_token** | **string** | An empty token stays empty. A set token is masked as **** with a four-character suffix for tokens longer than four characters. | [optional]
 **enabled** | **bool** |  | [optional]
 **webhook_url** | **string** | URL to set on this device&#39;s Chatwoot inbox so agent replies route back to this device | [optional]
 **webhook_secret_set** | **bool** | Whether this device has its own webhook secret (the secret itself is never returned) | [optional]

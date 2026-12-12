@@ -206,12 +206,12 @@ try {
 ## `chatwootListConfigs()`
 
 ```php
-chatwootListConfigs(): \SdkWhatsappWebMultiDevice\Model\ChatwootListConfigs200Response
+chatwootListConfigs($limit, $offset): \SdkWhatsappWebMultiDevice\Model\ChatwootListConfigs200Response
 ```
 
 List per-device Chatwoot configs
 
-Returns every per-device Chatwoot routing config. API tokens are masked.
+Lists stored per-device Chatwoot routing configurations in device ID order. This management route is available when CHATWOOT_ENABLED is true and requires no device selector. Each row includes a masked API token and a boolean indicating whether a per-device webhook secret is set.
 
 ### Example
 
@@ -232,9 +232,11 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\ChatwootApi(
     new GuzzleHttp\Client(),
     $config
 );
+$limit = 0; // int | Maximum number of matching items to return. Omit it or send 0 to return every item from `offset` onwards.
+$offset = 0; // int | Number of matching items to skip.
 
 try {
-    $result = $apiInstance->chatwootListConfigs();
+    $result = $apiInstance->chatwootListConfigs($limit, $offset);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling ChatwootApi->chatwootListConfigs: ', $e->getMessage(), PHP_EOL;
@@ -243,7 +245,10 @@ try {
 
 ### Parameters
 
-This endpoint does not need any parameter.
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **limit** | **int**| Maximum number of matching items to return. Omit it or send 0 to return every item from &#x60;offset&#x60; onwards. | [optional] [default to 0] |
+| **offset** | **int**| Number of matching items to skip. | [optional] [default to 0] |
 
 ### Return type
 

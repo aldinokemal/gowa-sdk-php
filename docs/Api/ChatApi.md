@@ -9,6 +9,7 @@ All URIs are relative to http://localhost:3000, except if the operation defines 
 | [**archiveChat()**](ChatApi.md#archiveChat) | **POST** /chat/{chat_jid}/archive | Archive or unarchive a chat |
 | [**getChatMessages()**](ChatApi.md#getChatMessages) | **GET** /chat/{chat_jid}/messages | Get messages from a specific chat |
 | [**listChats()**](ChatApi.md#listChats) | **GET** /chats | Get list of chats |
+| [**markChatAsRead()**](ChatApi.md#markChatAsRead) | **POST** /chat/{chat_jid}/read | Mark a chat as read or unread |
 | [**pinChat()**](ChatApi.md#pinChat) | **POST** /chat/{chat_jid}/pin | Pin or unpin a chat |
 | [**requestChatHistory()**](ChatApi.md#requestChatHistory) | **POST** /chat/{chat_jid}/history | Request older chat history from the phone |
 | [**setDisappearingTimer()**](ChatApi.md#setDisappearingTimer) | **POST** /chat/{chat_jid}/disappearing | Set disappearing messages timer |
@@ -111,8 +112,8 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\ChatApi(
 );
 $chat_jid = 6289685028129@s.whatsapp.net; // string | Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group). Percent-encoded values (e.g., groupid%40g.us) are accepted.
 $x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
-$limit = 50; // int | Maximum number of messages to return
-$offset = 0; // int | Number of messages to skip (for pagination)
+$limit = 25; // int | Maximum number of matching items to return.
+$offset = 0; // int | Number of matching items to skip.
 $start_time = new \DateTime('2013-10-20T19:20:30+01:00'); // \DateTime | Filter messages from this timestamp (ISO 8601 format)
 $end_time = new \DateTime('2013-10-20T19:20:30+01:00'); // \DateTime | Filter messages until this timestamp (ISO 8601 format)
 $media_only = false; // bool | Only return messages with media content
@@ -133,8 +134,8 @@ try {
 | ------------- | ------------- | ------------- | ------------- |
 | **chat_jid** | **string**| Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group). Percent-encoded values (e.g., groupid%40g.us) are accepted. | |
 | **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
-| **limit** | **int**| Maximum number of messages to return | [optional] [default to 50] |
-| **offset** | **int**| Number of messages to skip (for pagination) | [optional] [default to 0] |
+| **limit** | **int**| Maximum number of matching items to return. | [optional] [default to 25] |
+| **offset** | **int**| Number of matching items to skip. | [optional] [default to 0] |
 | **start_time** | **\DateTime**| Filter messages from this timestamp (ISO 8601 format) | [optional] |
 | **end_time** | **\DateTime**| Filter messages until this timestamp (ISO 8601 format) | [optional] |
 | **media_only** | **bool**| Only return messages with media content | [optional] [default to false] |
@@ -188,8 +189,8 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\ChatApi(
     $config
 );
 $x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
-$limit = 25; // int | Maximum number of chats to return
-$offset = 0; // int | Number of chats to skip (for pagination)
+$limit = 25; // int | Maximum number of matching items to return.
+$offset = 0; // int | Number of matching items to skip.
 $search = 'search_example'; // string | Search chats by name
 $has_media = false; // bool | Filter chats that contain media messages
 $archived = True; // bool | Filter by archived status. true = archived only, false = non-archived only. Omit to return all chats.
@@ -207,8 +208,8 @@ try {
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
 | **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
-| **limit** | **int**| Maximum number of chats to return | [optional] [default to 25] |
-| **offset** | **int**| Number of chats to skip (for pagination) | [optional] [default to 0] |
+| **limit** | **int**| Maximum number of matching items to return. | [optional] [default to 25] |
+| **offset** | **int**| Number of matching items to skip. | [optional] [default to 0] |
 | **search** | **string**| Search chats by name | [optional] |
 | **has_media** | **bool**| Filter chats that contain media messages | [optional] [default to false] |
 | **archived** | **bool**| Filter by archived status. true &#x3D; archived only, false &#x3D; non-archived only. Omit to return all chats. | [optional] |
@@ -224,6 +225,72 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `markChatAsRead()`
+
+```php
+markChatAsRead($chat_jid, $mark_chat_as_read_request, $x_device_id): \SdkWhatsappWebMultiDevice\Model\MarkChatAsReadResponse
+```
+
+Mark a chat as read or unread
+
+Set the chat-level read flag, like \"Mark as unread\" and \"Mark as read\" in WhatsApp. The change is sent as an app state update, so it reaches the phone and the other linked devices. No read receipts are sent; use /message/{message_id}/read for that.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure HTTP basic authorization: basicAuth
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
+              ->setUsername('YOUR_USERNAME')
+              ->setPassword('YOUR_PASSWORD');
+
+
+$apiInstance = new SdkWhatsappWebMultiDevice\Api\ChatApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$chat_jid = 6289685028129@s.whatsapp.net; // string | Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group). Percent-encoded values (e.g., groupid%40g.us) are accepted.
+$mark_chat_as_read_request = new \SdkWhatsappWebMultiDevice\Model\MarkChatAsReadRequest(); // \SdkWhatsappWebMultiDevice\Model\MarkChatAsReadRequest
+$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+
+try {
+    $result = $apiInstance->markChatAsRead($chat_jid, $mark_chat_as_read_request, $x_device_id);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling ChatApi->markChatAsRead: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **chat_jid** | **string**| Chat JID (e.g., phone@s.whatsapp.net for individual or groupid@g.us for group). Percent-encoded values (e.g., groupid%40g.us) are accepted. | |
+| **mark_chat_as_read_request** | [**\SdkWhatsappWebMultiDevice\Model\MarkChatAsReadRequest**](../Model/MarkChatAsReadRequest.md)|  | |
+| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+
+### Return type
+
+[**\SdkWhatsappWebMultiDevice\Model\MarkChatAsReadResponse**](../Model/MarkChatAsReadResponse.md)
+
+### Authorization
+
+[basicAuth](../../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
 - **Accept**: `application/json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)

@@ -4,7 +4,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**data** | [**\SdkWhatsappWebMultiDevice\Model\Chat[]**](Chat.md) |  | [optional]
-**pagination** | [**\SdkWhatsappWebMultiDevice\Model\ChatListResponseResultsPagination**](ChatListResponseResultsPagination.md) |  | [optional]
+**data** | [**\SdkWhatsappWebMultiDevice\Model\Chat[]**](Chat.md) |  |
+**pagination** | [**\SdkWhatsappWebMultiDevice\Model\OffsetPagination**](OffsetPagination.md) |  |
 
 [[Back to Model list]](../../README.md#models) [[Back to API list]](../../README.md#endpoints) [[Back to README]](../../README.md)

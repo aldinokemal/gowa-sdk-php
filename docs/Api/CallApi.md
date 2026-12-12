@@ -40,8 +40,8 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\CallApi(
     $config
 );
 $x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
-$limit = 25; // int | Maximum number of call logs to return
-$offset = 0; // int | Number of call logs to skip (for pagination)
+$limit = 25; // int | Maximum number of matching items to return.
+$offset = 0; // int | Number of matching items to skip.
 $chat_jid = 6289685028129@s.whatsapp.net; // string | Only return calls belonging to this chat JID
 
 try {
@@ -57,8 +57,8 @@ try {
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
 | **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
-| **limit** | **int**| Maximum number of call logs to return | [optional] [default to 25] |
-| **offset** | **int**| Number of call logs to skip (for pagination) | [optional] [default to 0] |
+| **limit** | **int**| Maximum number of matching items to return. | [optional] [default to 25] |
+| **offset** | **int**| Number of matching items to skip. | [optional] [default to 0] |
 | **chat_jid** | **string**| Only return calls belonging to this chat JID | [optional] |
 
 ### Return type
