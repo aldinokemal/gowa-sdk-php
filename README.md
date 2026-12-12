@@ -49,7 +49,7 @@ $config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
               ->setPassword('YOUR_PASSWORD');
 
 
-$apiInstance = new SdkWhatsappWebMultiDevice\Api\AppApi(
+$apiInstance = new SdkWhatsappWebMultiDevice\Api\DeviceApi(
     // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
     // This is optional, `GuzzleHttp\Client` will be used as default.
     new GuzzleHttp\Client(),
@@ -57,10 +57,10 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\AppApi(
 );
 
 try {
-    $result = $apiInstance->appDevices();
+    $result = $apiInstance->listDevices(limit: 25, offset: 0);
     print_r($result);
 } catch (Exception $e) {
-    echo 'Exception when calling AppApi->appDevices: ', $e->getMessage(), PHP_EOL;
+    echo 'Exception when calling DeviceApi->listDevices: ', $e->getMessage(), PHP_EOL;
 }
 
 ```

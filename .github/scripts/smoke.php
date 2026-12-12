@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-use SdkWhatsappWebMultiDevice\Api\AppApi;
+use SdkWhatsappWebMultiDevice\Api\DeviceApi;
 use SdkWhatsappWebMultiDevice\Api\SendApi;
 use SdkWhatsappWebMultiDevice\Configuration;
 
 require $argv[1] . '/vendor/autoload.php';
 
 $configuration = (new Configuration())->setHost('https://example.invalid');
-$app = new AppApi(config: $configuration);
-if ((string) $app->appDevicesRequest()->getUri() !== 'https://example.invalid/app/devices') {
-    throw new RuntimeException('The app devices request uses an unexpected URI.');
+$devices = new DeviceApi(config: $configuration);
+if ((string) $devices->listDevicesRequest(limit: 25, offset: 50)->getUri() !== 'https://example.invalid/devices?limit=25&offset=50') {
+    throw new RuntimeException('The device list request uses an unexpected URI.');
 }
 
 $send = new SendApi(config: $configuration);
