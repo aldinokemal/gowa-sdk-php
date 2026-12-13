@@ -1,14 +1,349 @@
 # SdkWhatsappWebMultiDevice\CallApi
 
-Call management (reject incoming calls)
+Incoming call logs, rejection and optional experimental voice controls
 
 All URIs are relative to http://localhost:3000, except if the operation defines another base path.
 
 | Method | HTTP request | Description |
 | ------------- | ------------- | ------------- |
+| [**answerVoiceCall()**](CallApi.md#answerVoiceCall) | **POST** /call/answer | Answer a ringing 1:1 voice call (beta) |
+| [**controlCallMedia()**](CallApi.md#controlCallMedia) | **POST** /call/media | Play audio or control recording on an opted-in call (beta) |
+| [**downloadCallRecording()**](CallApi.md#downloadCallRecording) | **GET** /call/recording | Download the completed recording as stereo WAV (beta) |
+| [**getVoiceCallStatus()**](CallApi.md#getVoiceCallStatus) | **GET** /call/status | Inspect the current or last ended voice call (beta) |
+| [**hangupVoiceCall()**](CallApi.md#hangupVoiceCall) | **POST** /call/hangup | End an answered call or cancel an outgoing call (beta) |
 | [**listCallLogs()**](CallApi.md#listCallLogs) | **GET** /call/logs | Get list of call logs |
+| [**openVoiceCallAudio()**](CallApi.md#openVoiceCallAudio) | **GET** /call/audio | Upgrade to a bidirectional voice WebSocket (beta) |
 | [**rejectCall()**](CallApi.md#rejectCall) | **POST** /call/reject | Reject an incoming call |
+| [**startVoiceCall()**](CallApi.md#startVoiceCall) | **POST** /call/start | Start a 1:1 voice call (beta) |
 
+
+## `answerVoiceCall()`
+
+```php
+answerVoiceCall($answer_voice_call_request, $x_device_id): \SdkWhatsappWebMultiDevice\Model\VoiceCallResponse
+```
+
+Answer a ringing 1:1 voice call (beta)
+
+Requires WHATSAPP_VOIP_ENABLED=true. Use the call_id from the selected device's call.offer webhook or ringing status. Auto-reject takes precedence when enabled.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure HTTP basic authorization: basicAuth
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
+              ->setUsername('YOUR_USERNAME')
+              ->setPassword('YOUR_PASSWORD');
+
+
+$apiInstance = new SdkWhatsappWebMultiDevice\Api\CallApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$answer_voice_call_request = new \SdkWhatsappWebMultiDevice\Model\AnswerVoiceCallRequest(); // \SdkWhatsappWebMultiDevice\Model\AnswerVoiceCallRequest
+$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+
+try {
+    $result = $apiInstance->answerVoiceCall($answer_voice_call_request, $x_device_id);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling CallApi->answerVoiceCall: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **answer_voice_call_request** | [**\SdkWhatsappWebMultiDevice\Model\AnswerVoiceCallRequest**](../Model/AnswerVoiceCallRequest.md)|  | |
+| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+
+### Return type
+
+[**\SdkWhatsappWebMultiDevice\Model\VoiceCallResponse**](../Model/VoiceCallResponse.md)
+
+### Authorization
+
+[basicAuth](../../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `controlCallMedia()`
+
+```php
+controlCallMedia($x_call_token, $call_id, $action, $x_device_id, $audio, $consent): \SdkWhatsappWebMultiDevice\Model\VoiceCallResponse
+```
+
+Play audio or control recording on an opted-in call (beta)
+
+Use the media_token from start or answer with media_control=true. Send play as multipart with one audio upload. Other actions accept JSON or multipart. Recording requires consent=true and starts after acceptance. A completed recording can be discarded even after hangup.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure HTTP basic authorization: basicAuth
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
+              ->setUsername('YOUR_USERNAME')
+              ->setPassword('YOUR_PASSWORD');
+
+
+$apiInstance = new SdkWhatsappWebMultiDevice\Api\CallApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$x_call_token = 'x_call_token_example'; // string | Private media_token issued to this call's controller
+$call_id = 'call_id_example'; // string
+$action = 'action_example'; // string
+$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+$audio = '/path/to/file.txt'; // \SplFileObject | Required for play. WAV or MP3, up to 8 MiB and 120 seconds.
+$consent = True; // bool | Must be true for start_recording after everyone agrees.
+
+try {
+    $result = $apiInstance->controlCallMedia($x_call_token, $call_id, $action, $x_device_id, $audio, $consent);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling CallApi->controlCallMedia: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **x_call_token** | **string**| Private media_token issued to this call&#39;s controller | |
+| **call_id** | **string**|  | |
+| **action** | **string**|  | |
+| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+| **audio** | **\SplFileObject****\SplFileObject**| Required for play. WAV or MP3, up to 8 MiB and 120 seconds. | [optional] |
+| **consent** | **bool**| Must be true for start_recording after everyone agrees. | [optional] |
+
+### Return type
+
+[**\SdkWhatsappWebMultiDevice\Model\VoiceCallResponse**](../Model/VoiceCallResponse.md)
+
+### Authorization
+
+[basicAuth](../../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: `multipart/form-data`, `application/json`
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `downloadCallRecording()`
+
+```php
+downloadCallRecording($x_call_token, $call_id, $x_device_id): \SplFileObject
+```
+
+Download the completed recording as stereo WAV (beta)
+
+The left channel is local audio and the right channel is the peer. One completed recording is held in memory per client for up to 10 minutes.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure HTTP basic authorization: basicAuth
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
+              ->setUsername('YOUR_USERNAME')
+              ->setPassword('YOUR_PASSWORD');
+
+
+$apiInstance = new SdkWhatsappWebMultiDevice\Api\CallApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$x_call_token = 'x_call_token_example'; // string | Private media_token issued to this call's controller
+$call_id = 'call_id_example'; // string
+$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+
+try {
+    $result = $apiInstance->downloadCallRecording($x_call_token, $call_id, $x_device_id);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling CallApi->downloadCallRecording: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **x_call_token** | **string**| Private media_token issued to this call&#39;s controller | |
+| **call_id** | **string**|  | |
+| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+
+### Return type
+
+**\SplFileObject**
+
+### Authorization
+
+[basicAuth](../../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `audio/wav`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `getVoiceCallStatus()`
+
+```php
+getVoiceCallStatus($x_device_id): \SdkWhatsappWebMultiDevice\Model\VoiceCallResponse
+```
+
+Inspect the current or last ended voice call (beta)
+
+Requires WHATSAPP_VOIP_ENABLED=true. Returns idle when no call is known. Call state and audio counters are cleared on disconnect.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure HTTP basic authorization: basicAuth
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
+              ->setUsername('YOUR_USERNAME')
+              ->setPassword('YOUR_PASSWORD');
+
+
+$apiInstance = new SdkWhatsappWebMultiDevice\Api\CallApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+
+try {
+    $result = $apiInstance->getVoiceCallStatus($x_device_id);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling CallApi->getVoiceCallStatus: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+
+### Return type
+
+[**\SdkWhatsappWebMultiDevice\Model\VoiceCallResponse**](../Model/VoiceCallResponse.md)
+
+### Authorization
+
+[basicAuth](../../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `hangupVoiceCall()`
+
+```php
+hangupVoiceCall($hangup_voice_call_request, $x_device_id): \SdkWhatsappWebMultiDevice\Model\VoiceCallResponse
+```
+
+End an answered call or cancel an outgoing call (beta)
+
+Requires WHATSAPP_VOIP_ENABLED=true. Use /call/reject for an unanswered incoming call.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure HTTP basic authorization: basicAuth
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
+              ->setUsername('YOUR_USERNAME')
+              ->setPassword('YOUR_PASSWORD');
+
+
+$apiInstance = new SdkWhatsappWebMultiDevice\Api\CallApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$hangup_voice_call_request = new \SdkWhatsappWebMultiDevice\Model\HangupVoiceCallRequest(); // \SdkWhatsappWebMultiDevice\Model\HangupVoiceCallRequest
+$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+
+try {
+    $result = $apiInstance->hangupVoiceCall($hangup_voice_call_request, $x_device_id);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling CallApi->hangupVoiceCall: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **hangup_voice_call_request** | [**\SdkWhatsappWebMultiDevice\Model\HangupVoiceCallRequest**](../Model/HangupVoiceCallRequest.md)|  | |
+| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+
+### Return type
+
+[**\SdkWhatsappWebMultiDevice\Model\VoiceCallResponse**](../Model/VoiceCallResponse.md)
+
+### Authorization
+
+[basicAuth](../../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
 
 ## `listCallLogs()`
 
@@ -78,6 +413,69 @@ try {
 [[Back to Model list]](../../README.md#models)
 [[Back to README]](../../README.md)
 
+## `openVoiceCallAudio()`
+
+```php
+openVoiceCallAudio($device_id, $call_id)
+```
+
+Upgrade to a bidirectional voice WebSocket (beta)
+
+Requires a start or answer response with browser_audio enabled. Use the dashboard WebSocket authentication and trusted origin rules. Send the one-use audio_token as the first text frame within 5 seconds. After the server replies ready, exchange binary mono PCM at 16 kHz, signed 16-bit little-endian. Send 960 samples (1920 bytes) per message. Closing the audio socket ends the call. See docs/voice-calls.md.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure HTTP basic authorization: basicAuth
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
+              ->setUsername('YOUR_USERNAME')
+              ->setPassword('YOUR_PASSWORD');
+
+
+$apiInstance = new SdkWhatsappWebMultiDevice\Api\CallApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$device_id = 'device_id_example'; // string | Exact device slot that started or answered this call
+$call_id = 'call_id_example'; // string
+
+try {
+    $apiInstance->openVoiceCallAudio($device_id, $call_id);
+} catch (Exception $e) {
+    echo 'Exception when calling CallApi->openVoiceCallAudio: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **device_id** | **string**| Exact device slot that started or answered this call | |
+| **call_id** | **string**|  | |
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+[basicAuth](../../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: Not defined
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
 ## `rejectCall()`
 
 ```php
@@ -128,6 +526,70 @@ try {
 ### Return type
 
 [**\SdkWhatsappWebMultiDevice\Model\GenericResponse**](../Model/GenericResponse.md)
+
+### Authorization
+
+[basicAuth](../../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `startVoiceCall()`
+
+```php
+startVoiceCall($start_voice_call_request, $x_device_id): \SdkWhatsappWebMultiDevice\Model\VoiceCallResponse
+```
+
+Start a 1:1 voice call (beta)
+
+Requires WHATSAPP_VOIP_ENABLED=true and a direct connection. Only one call can run per device. A successful response does not guarantee acceptance or two-way audio. Check /call/status before retrying.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure HTTP basic authorization: basicAuth
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
+              ->setUsername('YOUR_USERNAME')
+              ->setPassword('YOUR_PASSWORD');
+
+
+$apiInstance = new SdkWhatsappWebMultiDevice\Api\CallApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$start_voice_call_request = new \SdkWhatsappWebMultiDevice\Model\StartVoiceCallRequest(); // \SdkWhatsappWebMultiDevice\Model\StartVoiceCallRequest
+$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+
+try {
+    $result = $apiInstance->startVoiceCall($start_voice_call_request, $x_device_id);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling CallApi->startVoiceCall: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **start_voice_call_request** | [**\SdkWhatsappWebMultiDevice\Model\StartVoiceCallRequest**](../Model/StartVoiceCallRequest.md)|  | |
+| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+
+### Return type
+
+[**\SdkWhatsappWebMultiDevice\Model\VoiceCallResponse**](../Model/VoiceCallResponse.md)
 
 ### Authorization
 

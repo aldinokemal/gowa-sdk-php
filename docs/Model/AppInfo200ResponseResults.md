@@ -15,6 +15,9 @@ Name | Type | Description | Notes
 **scheduled_sends** | **bool** | Whether send endpoints accept schedule fields and the /send/schedules routes exist | [optional]
 **device_proxy** | **bool** | Whether devices accept their own proxy (proxy_url on POST /devices and the /devices/{device_id}/proxy routes). Absent before v10. | [optional]
 **login_code_body** | **bool** | Whether the pairing phone number can be sent in the request body. | [optional]
+**voip** | [**\SdkWhatsappWebMultiDevice\Model\AppInfo200ResponseResultsVoip**](AppInfo200ResponseResultsVoip.md) |  | [optional]
+**voice_calls** | **bool** | Direct voice controls and browser audio are available on this server. Each device must also meet the proxy and login requirements. | [optional] [default to false]
+**call_media** | **bool** | Playback and recording are available for opted-in calls. | [optional] [default to false]
 **webhook_headers** | **bool** | Whether device webhooks accept webhook_headers and several comma-separated URLs. Absent before v10. | [optional]
 
 [[Back to Model list]](../../README.md#models) [[Back to API list]](../../README.md#endpoints) [[Back to README]](../../README.md)
