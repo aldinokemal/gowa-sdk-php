@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use SdkWhatsappWebMultiDevice\Api\CallApi;
 use SdkWhatsappWebMultiDevice\Api\DeviceApi;
 use SdkWhatsappWebMultiDevice\Api\SendApi;
 use SdkWhatsappWebMultiDevice\Configuration;
@@ -12,6 +13,18 @@ $configuration = (new Configuration())->setHost('https://example.invalid');
 $devices = new DeviceApi(config: $configuration);
 if ((string) $devices->listDevicesRequest(limit: 25, offset: 50)->getUri() !== 'https://example.invalid/devices?limit=25&offset=50') {
     throw new RuntimeException('The device list request uses an unexpected URI.');
+}
+
+if (method_exists(CallApi::class, 'controlCallMediaRequest')) {
+    $calls = new CallApi(config: $configuration);
+    $voice = $calls->controlCallMediaRequest('token', 'call-1', 'stop_playback', 'desk');
+    if ($voice->getUri()->getPath() !== '/call/media'
+        || $voice->getHeaderLine('X-Device-Id') !== 'desk'
+        || $voice->getHeaderLine('X-Call-Token') !== 'token'
+        || !str_contains((string) $voice->getBody(), 'stop_playback')
+        || !str_contains((string) $voice->getBody(), 'call-1')) {
+        throw new RuntimeException('Invalid device-scoped voice request.');
+    }
 }
 
 $send = new SendApi(config: $configuration);

@@ -24,6 +24,14 @@ composer require aldinokemal/gowa-sdk-php
 
 The Composer package moved from `aldinokemal/sdk-php-whatsapp-web-multidevice`. The PHP namespace remains `SdkWhatsappWebMultiDevice`. Remove the old package requirement and any custom repository for it when migrating. Use named arguments for media send methods if your code used positional arguments with the old development package. New API options changed the generated argument order.
 
+## Voice calls in v10.2.0
+
+Use the v10.2.0 client with a compatible server. Check the selected device
+with `$calls->getVoiceCallStatus(x_device_id: "desk")`. The server must have
+`WHATSAPP_VOIP_ENABLED=true` for voice control. Send the media token only
+with commands for the originating call and device. Real-time audio needs a
+WebSocket client. See the [voice guide](https://docs.gowaoss.dev/examples/voice-calls).
+
 ### Manual Installation
 
 Download the files and include `autoload.php`:
