@@ -7,6 +7,7 @@ Name | Type | Description | Notes
 **version** | **string** |  | [optional]
 **os** | **string** |  | [optional]
 **base_path** | **string** |  | [optional]
+**statics_require_auth** | **bool** | When true, GET and HEAD requests for QR images and files under /statics require the same Basic Auth credentials as the API. Older servers omit this field. | [optional] [default to false]
 **max_file_size** | **int** | Max document upload size in bytes | [optional]
 **max_video_size** | **int** | Max video upload size in bytes | [optional]
 **max_image_size** | **int** | Max image upload size in bytes | [optional]

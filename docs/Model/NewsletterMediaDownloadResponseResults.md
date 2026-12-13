@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 **mime_type** | **string** |  | [optional]
 **filename** | **string** |  | [optional]
 **file_path** | **string** | Local server path where the downloaded media was saved | [optional]
-**file_url** | **string** | Public URL for the saved media file | [optional]
+**file_url** | **string** | URL for the saved file under /statics. Send Basic Auth when /app/info reports statics_require_auth as true. | [optional]
 **file_size** | **int** |  | [optional]
 
 [[Back to Model list]](../../README.md#models) [[Back to API list]](../../README.md#endpoints) [[Back to README]](../../README.md)
