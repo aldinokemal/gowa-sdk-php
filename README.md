@@ -24,6 +24,16 @@ composer require aldinokemal/gowa-sdk-php
 
 The Composer package moved from `aldinokemal/sdk-php-whatsapp-web-multidevice`. The PHP namespace remains `SdkWhatsappWebMultiDevice`. Remove the old package requirement and any custom repository for it when migrating. Use named arguments for media send methods if your code used positional arguments with the old development package. New API options changed the generated argument order.
 
+## CSV Blast in OpenAPI 10.3.0
+
+Blast requires a client generated from OpenAPI 10.3.0 or later and a server
+advertising `blast_sends` in `GET /app/info`. Pass a `SplFileObject` for
+`recipients_csv`. With `SendApi` and `previewBlast()`, use only the CSV and
+`x_device_id` to discover columns. Then preview the complete request and
+check its `sender_ref` against the selected device before confirming consent.
+Pass that reference to `createBlast` and reuse the same `idempotency_key`
+only for an identical retry. See the [Blast guide](https://docs.gowaoss.dev/examples/scheduled-sends#gowa-blast).
+
 ## Voice calls in v10.2.0
 
 Use the v10.2.0 client with a compatible server. Check the selected device

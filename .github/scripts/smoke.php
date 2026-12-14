@@ -58,4 +58,56 @@ foreach (['sendAudioRequest', 'sendFileRequest', 'sendImageRequest', 'sendSticke
     }
 }
 
+// CI sets COMPOSER_ROOT_VERSION from the source OpenAPI version. A missing
+// operation in 10.3+ must fail even if the generator skipped Blast entirely.
+if (version_compare(getenv('COMPOSER_ROOT_VERSION') ?: '0', '10.3.0', '>=') || method_exists($send, 'createBlastRequest')) {
+    $csv = new SplFileObject(__DIR__ . '/blast.csv');
+    $preview = $send->previewBlastRequest(recipients_csv: $csv, x_device_id: 'desk');
+    $fields = [
+        'name' => 'Appointments', 'message_type' => 'text',
+        'template' => 'Hello {{name}}', 'interval_seconds' => 5,
+    ];
+    $form = ['recipients_csv' => $csv, 'x_device_id' => 'desk'] + $fields;
+    $review = $send->previewBlastRequest(...$form);
+    $create = $send->createBlastRequest(...$form, sender_ref: 'sender-1', idempotency_key: 'php-blast-1');
+
+    foreach ([
+        ['POST', '/send/blasts/preview', $preview],
+        ['POST', '/send/blasts/preview', $review],
+        ['POST', '/send/blasts', $create],
+        ['GET', '/send/blasts?status=queued&limit=5&offset=10', $send->listBlastsRequest('desk', 'queued', 5, 10)],
+        ['GET', '/send/blasts/job-1', $send->getBlastRequest('job-1', 'desk')],
+        ['GET', '/send/blasts/job-1/recipients?status=sent&limit=5&offset=10', $send->listBlastRecipientsRequest('job-1', 'desk', 'sent', 5, 10)],
+        ['POST', '/send/blasts/job-1/pause', $send->pauseBlastRequest('job-1', 'desk')],
+        ['POST', '/send/blasts/job-1/resume', $send->resumeBlastRequest('job-1', 'desk')],
+        ['POST', '/send/blasts/job-1/cancel', $send->cancelBlastRequest('job-1', 'desk')],
+    ] as [$method, $target, $request]) {
+        if ($request->getMethod() !== $method || $request->getRequestTarget() !== $target
+            || $request->getHeaderLine('X-Device-Id') !== 'desk') {
+            throw new RuntimeException("Invalid device-scoped Blast request for $target.");
+        }
+    }
+
+    foreach ([
+        [$preview, [], ''],
+        [$review, $fields, ''],
+        [$create, $fields + ['sender_ref' => 'sender-1'], 'php-blast-1'],
+    ] as [$request, $expected, $key]) {
+        $body = (string) $request->getBody();
+        if (!$request->getBody() instanceof GuzzleHttp\Psr7\MultipartStream
+            || !str_contains($body, 'name="recipients_csv"; filename="blast.csv"')
+            || !str_contains($body, file_get_contents($csv->getPathname()))
+            || substr_count($body, 'Content-Disposition: form-data;') !== count($expected) + 1
+            || $request->getHeaderLine('Idempotency-Key') !== $key) {
+            throw new RuntimeException('Invalid Blast multipart upload or retry key.');
+        }
+        foreach ($expected as $field => $value) {
+            if (!preg_match('/name="' . $field . '"\r\n(?:[^\r\n]+\r\n)*\r\n([^\r\n]*)/', $body, $matches)
+                || $matches[1] !== (string) $value) {
+                throw new RuntimeException("Invalid Blast multipart field $field.");
+            }
+        }
+    }
+}
+
 echo "PHP SDK request smoke test passed.\n";
