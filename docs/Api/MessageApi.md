@@ -51,7 +51,7 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\MessageApi(
 );
 $message_id = 'message_id_example'; // string | Message ID
 $delete_message_request = new \SdkWhatsappWebMultiDevice\Model\DeleteMessageRequest(); // \SdkWhatsappWebMultiDevice\Model\DeleteMessageRequest
-$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the `device_id` query parameter. Use `%20` for a space and `%2B` for a plus in both the header and query. A raw `+` in the header means a space on existing REST routes and a literal plus on `/send/blasts` and its subroutes. Query strings always interpret a raw `+` as a space.
 
 try {
     $result = $apiInstance->deleteMessage($message_id, $delete_message_request, $x_device_id);
@@ -67,7 +67,7 @@ try {
 | ------------- | ------------- | ------------- | ------------- |
 | **message_id** | **string**| Message ID | |
 | **delete_message_request** | [**\SdkWhatsappWebMultiDevice\Model\DeleteMessageRequest**](../Model/DeleteMessageRequest.md)|  | |
-| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space. | [optional] |
 
 ### Return type
 
@@ -117,7 +117,7 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\MessageApi(
 );
 $message_id = 3EB0123456789ABCDEF; // string | Message ID
 $phone = 6289685028129@s.whatsapp.net; // string | Phone number with country code
-$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the `device_id` query parameter. Use `%20` for a space and `%2B` for a plus in both the header and query. A raw `+` in the header means a space on existing REST routes and a literal plus on `/send/blasts` and its subroutes. Query strings always interpret a raw `+` as a space.
 
 try {
     $result = $apiInstance->downloadMessageMedia($message_id, $phone, $x_device_id);
@@ -133,7 +133,7 @@ try {
 | ------------- | ------------- | ------------- | ------------- |
 | **message_id** | **string**| Message ID | |
 | **phone** | **string**| Phone number with country code | |
-| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space. | [optional] |
 
 ### Return type
 
@@ -160,7 +160,7 @@ forwardMessage($message_id, $x_device_id, $idempotency_key, $forward_message_req
 
 Forward Message
 
-Forward a message that exists in local chat storage to another chat by message ID. Text and standard media types (image, video, video note, audio, document, sticker) are supported. Media references are reused by default. Set `force_reupload` before sending if the references are stale. Forwarding media to a newsletter always re-uploads it. The forward handler does not retry with a new message ID after a missing acknowledgement. If the source media has expired on WhatsApp's servers, the re-upload first asks the phone for the file, which needs the phone online and can take up to 30 seconds.
+Forward a message that exists in GOWA's chat storage to another chat by message ID. Text and standard media types (image, video, video note, audio, document, sticker) are supported. Media references are reused by default. Set `force_reupload` before sending if the references are stale. Forwarding media to a newsletter always re-uploads it. The forward handler does not retry with a new message ID after a missing acknowledgement. If the source media has expired on WhatsApp's servers, the re-upload first asks the phone for the file, which needs the phone online and can take up to 30 seconds.
 
 ### Example
 
@@ -182,8 +182,8 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\MessageApi(
     $config
 );
 $message_id = 3EB0123456789ABCDEF; // string | Source message ID from chat storage
-$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
-$idempotency_key = order-1042-confirmation; // string | Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable ASCII characters) and the sending account, so a repeat with the same key returns the first send's `message_id` without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour memory window returns 409 IDEMPOTENCY_KEY_REUSED. Remembered in memory for 24 hours and, with chat storage on, in the message history. For scheduled sends, the key is scoped to the device slot. Repeating the key for the same recipient returns the original `schedule_id` and times while the schedule is retained, even after a restart or cancellation. Changing the recipient returns 409 IDEMPOTENCY_KEY_REUSED. Use a fresh key for each new schedule.
+$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the `device_id` query parameter. Use `%20` for a space and `%2B` for a plus in both the header and query. A raw `+` in the header means a space on existing REST routes and a literal plus on `/send/blasts` and its subroutes. Query strings always interpret a raw `+` as a space.
+$idempotency_key = order-1042-confirmation; // string | Omit this header or send it once. For compatibility, one empty value counts as omitted and identical nonempty values count as one key. Conflicting values or repeated empty headers return 400 INVALID_IDEMPOTENCY_KEY. Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable ASCII characters) and the sending account, so a repeat with the same key returns the first send's `message_id` without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour memory window returns 409 IDEMPOTENCY_KEY_REUSED. Remembered in memory for 24 hours and, with chat storage on, in the message history. For scheduled sends, the key is scoped to the device slot. Repeating the key for the same recipient returns the original `schedule_id` and times while the schedule is retained, even after a restart or cancellation. Changing the recipient returns 409 IDEMPOTENCY_KEY_REUSED. Use a fresh key for each new schedule.
 $forward_message_request = new \SdkWhatsappWebMultiDevice\Model\ForwardMessageRequest(); // \SdkWhatsappWebMultiDevice\Model\ForwardMessageRequest
 
 try {
@@ -199,8 +199,8 @@ try {
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
 | **message_id** | **string**| Source message ID from chat storage | |
-| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
-| **idempotency_key** | **string**| Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable ASCII characters) and the sending account, so a repeat with the same key returns the first send&#39;s &#x60;message_id&#x60; without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour memory window returns 409 IDEMPOTENCY_KEY_REUSED. Remembered in memory for 24 hours and, with chat storage on, in the message history. For scheduled sends, the key is scoped to the device slot. Repeating the key for the same recipient returns the original &#x60;schedule_id&#x60; and times while the schedule is retained, even after a restart or cancellation. Changing the recipient returns 409 IDEMPOTENCY_KEY_REUSED. Use a fresh key for each new schedule. | [optional] |
+| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space. | [optional] |
+| **idempotency_key** | **string**| Omit this header or send it once. For compatibility, one empty value counts as omitted and identical nonempty values count as one key. Conflicting values or repeated empty headers return 400 INVALID_IDEMPOTENCY_KEY. Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable ASCII characters) and the sending account, so a repeat with the same key returns the first send&#39;s &#x60;message_id&#x60; without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour memory window returns 409 IDEMPOTENCY_KEY_REUSED. Remembered in memory for 24 hours and, with chat storage on, in the message history. For scheduled sends, the key is scoped to the device slot. Repeating the key for the same recipient returns the original &#x60;schedule_id&#x60; and times while the schedule is retained, even after a restart or cancellation. Changing the recipient returns 409 IDEMPOTENCY_KEY_REUSED. Use a fresh key for each new schedule. | [optional] |
 | **forward_message_request** | [**\SdkWhatsappWebMultiDevice\Model\ForwardMessageRequest**](../Model/ForwardMessageRequest.md)|  | [optional] |
 
 ### Return type
@@ -251,7 +251,7 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\MessageApi(
 );
 $message_id = 'message_id_example'; // string | Message ID
 $mark_message_played_request = new \SdkWhatsappWebMultiDevice\Model\MarkMessagePlayedRequest(); // \SdkWhatsappWebMultiDevice\Model\MarkMessagePlayedRequest
-$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the `device_id` query parameter. Use `%20` for a space and `%2B` for a plus in both the header and query. A raw `+` in the header means a space on existing REST routes and a literal plus on `/send/blasts` and its subroutes. Query strings always interpret a raw `+` as a space.
 
 try {
     $result = $apiInstance->markMessagePlayed($message_id, $mark_message_played_request, $x_device_id);
@@ -267,7 +267,7 @@ try {
 | ------------- | ------------- | ------------- | ------------- |
 | **message_id** | **string**| Message ID | |
 | **mark_message_played_request** | [**\SdkWhatsappWebMultiDevice\Model\MarkMessagePlayedRequest**](../Model/MarkMessagePlayedRequest.md)|  | |
-| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space. | [optional] |
 
 ### Return type
 
@@ -317,7 +317,7 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\MessageApi(
 );
 $message_id = 'message_id_example'; // string | Message ID
 $pin_message_request = new \SdkWhatsappWebMultiDevice\Model\PinMessageRequest(); // \SdkWhatsappWebMultiDevice\Model\PinMessageRequest
-$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the `device_id` query parameter. Use `%20` for a space and `%2B` for a plus in both the header and query. A raw `+` in the header means a space on existing REST routes and a literal plus on `/send/blasts` and its subroutes. Query strings always interpret a raw `+` as a space.
 
 try {
     $result = $apiInstance->pinMessage($message_id, $pin_message_request, $x_device_id);
@@ -333,7 +333,7 @@ try {
 | ------------- | ------------- | ------------- | ------------- |
 | **message_id** | **string**| Message ID | |
 | **pin_message_request** | [**\SdkWhatsappWebMultiDevice\Model\PinMessageRequest**](../Model/PinMessageRequest.md)|  | |
-| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space. | [optional] |
 
 ### Return type
 
@@ -380,7 +380,7 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\MessageApi(
     $config
 );
 $message_id = 'message_id_example'; // string | Message ID
-$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the `device_id` query parameter. Use `%20` for a space and `%2B` for a plus in both the header and query. A raw `+` in the header means a space on existing REST routes and a literal plus on `/send/blasts` and its subroutes. Query strings always interpret a raw `+` as a space.
 $react_message_request = new \SdkWhatsappWebMultiDevice\Model\ReactMessageRequest(); // \SdkWhatsappWebMultiDevice\Model\ReactMessageRequest
 
 try {
@@ -396,7 +396,7 @@ try {
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
 | **message_id** | **string**| Message ID | |
-| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space. | [optional] |
 | **react_message_request** | [**\SdkWhatsappWebMultiDevice\Model\ReactMessageRequest**](../Model/ReactMessageRequest.md)|  | [optional] |
 
 ### Return type
@@ -444,7 +444,7 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\MessageApi(
     $config
 );
 $message_id = 'message_id_example'; // string | Message ID
-$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the `device_id` query parameter. Use `%20` for a space and `%2B` for a plus in both the header and query. A raw `+` in the header means a space on existing REST routes and a literal plus on `/send/blasts` and its subroutes. Query strings always interpret a raw `+` as a space.
 $read_message_request = new \SdkWhatsappWebMultiDevice\Model\ReadMessageRequest(); // \SdkWhatsappWebMultiDevice\Model\ReadMessageRequest
 
 try {
@@ -460,7 +460,7 @@ try {
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
 | **message_id** | **string**| Message ID | |
-| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space. | [optional] |
 | **read_message_request** | [**\SdkWhatsappWebMultiDevice\Model\ReadMessageRequest**](../Model/ReadMessageRequest.md)|  | [optional] |
 
 ### Return type
@@ -510,7 +510,7 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\MessageApi(
     $config
 );
 $message_id = 'message_id_example'; // string | Message ID
-$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the `device_id` query parameter. Use `%20` for a space and `%2B` for a plus in both the header and query. A raw `+` in the header means a space on existing REST routes and a literal plus on `/send/blasts` and its subroutes. Query strings always interpret a raw `+` as a space.
 $revoke_message_request = new \SdkWhatsappWebMultiDevice\Model\RevokeMessageRequest(); // \SdkWhatsappWebMultiDevice\Model\RevokeMessageRequest
 
 try {
@@ -526,7 +526,7 @@ try {
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
 | **message_id** | **string**| Message ID | |
-| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space. | [optional] |
 | **revoke_message_request** | [**\SdkWhatsappWebMultiDevice\Model\RevokeMessageRequest**](../Model/RevokeMessageRequest.md)|  | [optional] |
 
 ### Return type
@@ -577,7 +577,7 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\MessageApi(
 );
 $message_id = 'message_id_example'; // string | Message ID
 $star_message_request = new \SdkWhatsappWebMultiDevice\Model\StarMessageRequest(); // \SdkWhatsappWebMultiDevice\Model\StarMessageRequest
-$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the `device_id` query parameter. Use `%20` for a space and `%2B` for a plus in both the header and query. A raw `+` in the header means a space on existing REST routes and a literal plus on `/send/blasts` and its subroutes. Query strings always interpret a raw `+` as a space.
 
 try {
     $result = $apiInstance->starMessage($message_id, $star_message_request, $x_device_id);
@@ -593,7 +593,7 @@ try {
 | ------------- | ------------- | ------------- | ------------- |
 | **message_id** | **string**| Message ID | |
 | **star_message_request** | [**\SdkWhatsappWebMultiDevice\Model\StarMessageRequest**](../Model/StarMessageRequest.md)|  | |
-| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space. | [optional] |
 
 ### Return type
 
@@ -643,7 +643,7 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\MessageApi(
 );
 $message_id = 'message_id_example'; // string | Message ID
 $star_message_request = new \SdkWhatsappWebMultiDevice\Model\StarMessageRequest(); // \SdkWhatsappWebMultiDevice\Model\StarMessageRequest
-$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the `device_id` query parameter. Use `%20` for a space and `%2B` for a plus in both the header and query. A raw `+` in the header means a space on existing REST routes and a literal plus on `/send/blasts` and its subroutes. Query strings always interpret a raw `+` as a space.
 
 try {
     $result = $apiInstance->unpinMessage($message_id, $star_message_request, $x_device_id);
@@ -659,7 +659,7 @@ try {
 | ------------- | ------------- | ------------- | ------------- |
 | **message_id** | **string**| Message ID | |
 | **star_message_request** | [**\SdkWhatsappWebMultiDevice\Model\StarMessageRequest**](../Model/StarMessageRequest.md)|  | |
-| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space. | [optional] |
 
 ### Return type
 
@@ -709,7 +709,7 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\MessageApi(
 );
 $message_id = 'message_id_example'; // string | Message ID
 $star_message_request = new \SdkWhatsappWebMultiDevice\Model\StarMessageRequest(); // \SdkWhatsappWebMultiDevice\Model\StarMessageRequest
-$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the `device_id` query parameter. Use `%20` for a space and `%2B` for a plus in both the header and query. A raw `+` in the header means a space on existing REST routes and a literal plus on `/send/blasts` and its subroutes. Query strings always interpret a raw `+` as a space.
 
 try {
     $result = $apiInstance->unstarMessage($message_id, $star_message_request, $x_device_id);
@@ -725,7 +725,7 @@ try {
 | ------------- | ------------- | ------------- | ------------- |
 | **message_id** | **string**| Message ID | |
 | **star_message_request** | [**\SdkWhatsappWebMultiDevice\Model\StarMessageRequest**](../Model/StarMessageRequest.md)|  | |
-| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space. | [optional] |
 
 ### Return type
 
@@ -772,7 +772,7 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\MessageApi(
     $config
 );
 $message_id = 'message_id_example'; // string | Message ID
-$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as `device_id` query parameter.
+$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the `device_id` query parameter. Use `%20` for a space and `%2B` for a plus in both the header and query. A raw `+` in the header means a space on existing REST routes and a literal plus on `/send/blasts` and its subroutes. Query strings always interpret a raw `+` as a space.
 $update_message_request = new \SdkWhatsappWebMultiDevice\Model\UpdateMessageRequest(); // \SdkWhatsappWebMultiDevice\Model\UpdateMessageRequest
 
 try {
@@ -788,7 +788,7 @@ try {
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
 | **message_id** | **string**| Message ID | |
-| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. Can also be provided as &#x60;device_id&#x60; query parameter. | [optional] |
+| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space. | [optional] |
 | **update_message_request** | [**\SdkWhatsappWebMultiDevice\Model\UpdateMessageRequest**](../Model/UpdateMessageRequest.md)|  | [optional] |
 
 ### Return type

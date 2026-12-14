@@ -595,7 +595,7 @@ listDevices($limit, $offset): \SdkWhatsappWebMultiDevice\Model\DeviceListRespons
 
 List registered devices
 
-Returns registered slots and their connection state, including slots that have never been paired. This management route requires no device selector. Slots are ordered by creation time, oldest first, then by device ID.
+Returns registered slots and their connection state, including slots that have never been paired. This management route requires no device selector. Slots are ordered by creation time, oldest first, then by device ID. The default list omits `sender_ref` for compatibility with older clients. Request `GET /devices?include_sender_ref=true` to include it for paired slots, or use `GET /devices/{device_id}` to check one sender.
 
 ### Example
 

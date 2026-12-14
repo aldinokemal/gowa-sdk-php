@@ -9,6 +9,7 @@ Name | Type | Description | Notes
 **display_name** | **string** |  | [optional]
 **state** | **string** |  | [optional]
 **jid** | **string** |  | [optional]
-**created_at** | **\DateTime** |  | [optional]
+**sender_ref** | **string** | Opaque reference to the confirmed sending account in this slot. Matches the full Blast preview and survives restarts. Omitted when the sender is unconfirmed. Deleting the slot invalidates the reference. | [optional]
+**created_at** | **\DateTime** | Slot creation time, preserved across server restarts. | [optional]
 
 [[Back to Model list]](../../README.md#models) [[Back to API list]](../../README.md#endpoints) [[Back to README]](../../README.md)

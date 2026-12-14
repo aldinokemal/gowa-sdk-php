@@ -12,6 +12,7 @@ Name | Type | Description | Notes
 **max_video_size** | **int** | Max video upload size in bytes | [optional]
 **max_image_size** | **int** | Max image upload size in bytes | [optional]
 **chatwoot_enabled** | **bool** | Whether Chatwoot integration routes are registered | [optional]
+**blast_sends** | **bool** | Whether the REST Blast endpoints are available. Use this to enable Blast in the dashboard. | [optional]
 **scheduled_sends** | **bool** | Whether send endpoints accept schedule fields and the /send/schedules routes exist | [optional]
 **device_proxy** | **bool** | Whether devices accept their own proxy (proxy_url on POST /devices and the /devices/{device_id}/proxy routes). Absent before v10. | [optional]
 **login_code_body** | **bool** | Whether the pairing phone number can be sent in the request body. | [optional]
