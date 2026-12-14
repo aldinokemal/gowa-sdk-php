@@ -30,7 +30,8 @@ Blast requires a client generated from OpenAPI 10.3.0 or later and a server
 advertising `blast_sends` in `GET /app/info`. Pass a `SplFileObject` for
 `recipients_csv`. With `SendApi` and `previewBlast()`, use only the CSV and
 `x_device_id` to discover columns. Then preview the complete request and
-check its `sender_ref` against the selected device before confirming consent.
+check its `sender_ref` against `GET /devices/{device_id}` before confirming
+consent. The default device list omits this field for older clients.
 Pass that reference to `createBlast` and reuse the same `idempotency_key`
 only for an identical retry. See the [Blast guide](https://docs.gowaoss.dev/examples/scheduled-sends#gowa-blast).
 
