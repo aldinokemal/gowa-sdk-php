@@ -666,7 +666,7 @@ try {
 ## `userMyGroups()`
 
 ```php
-userMyGroups($x_device_id, $search, $limit, $offset): \SdkWhatsappWebMultiDevice\Model\UserGroupResponse
+userMyGroups($x_device_id, $search, $limit, $offset, $participants): \SdkWhatsappWebMultiDevice\Model\UserGroupResponse
 ```
 
 List joined groups
@@ -696,9 +696,10 @@ $x_device_id = my-device-id; // string | Device identifier for multi-device supp
 $search = 'search_example'; // string | Case-insensitive substring of the group name or JID.
 $limit = 0; // int | Maximum number of matching items to return. Omit it or send 0 to return every item from `offset` onwards.
 $offset = 0; // int | Number of matching items to skip.
+$participants = false; // bool | Add each group's `participants` (`jid`, `phone_number`, `lid`, `is_admin`, `is_super_admin`). They come from the same WhatsApp query, so this costs no request per group. `display_name` is left out.
 
 try {
-    $result = $apiInstance->userMyGroups($x_device_id, $search, $limit, $offset);
+    $result = $apiInstance->userMyGroups($x_device_id, $search, $limit, $offset, $participants);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling UserApi->userMyGroups: ', $e->getMessage(), PHP_EOL;
@@ -713,6 +714,7 @@ try {
 | **search** | **string**| Case-insensitive substring of the group name or JID. | [optional] |
 | **limit** | **int**| Maximum number of matching items to return. Omit it or send 0 to return every item from &#x60;offset&#x60; onwards. | [optional] [default to 0] |
 | **offset** | **int**| Number of matching items to skip. | [optional] [default to 0] |
+| **participants** | **bool**| Add each group&#39;s &#x60;participants&#x60; (&#x60;jid&#x60;, &#x60;phone_number&#x60;, &#x60;lid&#x60;, &#x60;is_admin&#x60;, &#x60;is_super_admin&#x60;). They come from the same WhatsApp query, so this costs no request per group. &#x60;display_name&#x60; is left out. | [optional] [default to false] |
 
 ### Return type
 

@@ -26,7 +26,7 @@ downloadNewsletterMessageMedia($server_id, $newsletter_id, $x_device_id): \SdkWh
 
 Download media from a newsletter message
 
-Fetches one newsletter message directly from WhatsApp by server ID, downloads its media to the server's statics directory, and returns the saved file metadata and download URL. Supported media types are images, videos, video notes, audio, documents, and stickers.
+Fetches one newsletter message directly from WhatsApp by server ID, saves its media to the configured local or S3 storage, and returns the saved file metadata and download URL. Supported media types are images, videos, video notes, audio, documents, and stickers.
 
 ### Example
 

@@ -8,7 +8,7 @@ Name | Type | Description | Notes
 **message_id** | **string** |  | [optional]
 **media_type** | **string** |  | [optional]
 **filename** | **string** |  | [optional]
-**file_path** | **string** | Local server file path where the media was saved | [optional]
+**file_path** | **string** | Relative GOWA path under statics/media for local or S3 storage. Use file_url to fetch the file. | [optional]
 **file_url** | **string** | URL for the saved file under /statics. Send Basic Auth when /app/info reports statics_require_auth as true. | [optional]
 **file_size** | **int** |  | [optional]
 
