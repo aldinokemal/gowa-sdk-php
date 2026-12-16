@@ -17,6 +17,9 @@ Name | Type | Description | Notes
 **is_forwarded** | **bool** | Whether this is a forwarded message | [optional]
 **duration** | **int** | Disappearing message duration in seconds. Allowed values: 0 (no expiry), 86400 (24h), 604800 (7d), 7776000 (90d). | [optional]
 **mentions** | **string[]** | List of phone numbers to mention (ghost mentions - no @ required in message text). Use special keyword \&quot;@everyone\&quot; to mention all group participants. | [optional]
+**background_color** | **string** | Background color for text sent to status@broadcast only. | [optional]
+**text_color** | **string** | Text color for status@broadcast only. | [optional]
+**font** | **string** | Text status font. Only valid for status@broadcast. | [optional]
 **allow_reshare** | **bool** | Show the reshare button to status viewers. Requires &#x60;phone&#x60; to be &#x60;status@broadcast&#x60;; GOWA rejects the field for any other recipient. | [optional]
 
 [[Back to Model list]](../../README.md#models) [[Back to API list]](../../README.md#endpoints) [[Back to README]](../../README.md)

@@ -9,6 +9,7 @@ All URIs are relative to http://localhost:3000, except if the operation defines 
 | [**userAvatar()**](UserApi.md#userAvatar) | **GET** /user/avatar | User Avatar |
 | [**userBlock()**](UserApi.md#userBlock) | **POST** /user/block | Block a user |
 | [**userBusinessProfile()**](UserApi.md#userBusinessProfile) | **GET** /user/business-profile | Get Business Profile Information |
+| [**userChangeAbout()**](UserApi.md#userChangeAbout) | **POST** /user/about | Update profile About |
 | [**userChangeAvatar()**](UserApi.md#userChangeAvatar) | **POST** /user/avatar | User Change Avatar |
 | [**userChangePushName()**](UserApi.md#userChangePushName) | **POST** /user/pushname | User Change Push Name |
 | [**userCheck()**](UserApi.md#userCheck) | **GET** /user/check | Check if user is on WhatsApp |
@@ -209,6 +210,70 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `userChangeAbout()`
+
+```php
+userChangeAbout($user_change_about_request, $x_device_id): \SdkWhatsappWebMultiDevice\Model\GenericResponse
+```
+
+Update profile About
+
+Change the profile text for the selected account. This does not post a status update.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure HTTP basic authorization: basicAuth
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
+              ->setUsername('YOUR_USERNAME')
+              ->setPassword('YOUR_PASSWORD');
+
+
+$apiInstance = new SdkWhatsappWebMultiDevice\Api\UserApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$user_change_about_request = new \SdkWhatsappWebMultiDevice\Model\UserChangeAboutRequest(); // \SdkWhatsappWebMultiDevice\Model\UserChangeAboutRequest
+$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the `device_id` query parameter. Use `%20` for a space and `%2B` for a plus in both the header and query. A raw `+` in the header means a space on existing REST routes and a literal plus on `/send/blasts` and its subroutes. Query strings always interpret a raw `+` as a space.
+
+try {
+    $result = $apiInstance->userChangeAbout($user_change_about_request, $x_device_id);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling UserApi->userChangeAbout: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **user_change_about_request** | [**\SdkWhatsappWebMultiDevice\Model\UserChangeAboutRequest**](../Model/UserChangeAboutRequest.md)|  | |
+| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space. | [optional] |
+
+### Return type
+
+[**\SdkWhatsappWebMultiDevice\Model\GenericResponse**](../Model/GenericResponse.md)
+
+### Authorization
+
+[basicAuth](../../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
 - **Accept**: `application/json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)

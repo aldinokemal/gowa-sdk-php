@@ -18,6 +18,7 @@ All URIs are relative to http://localhost:3000, except if the operation defines 
 | [**unpinMessage()**](MessageApi.md#unpinMessage) | **POST** /message/{message_id}/unpin | Unpin message |
 | [**unstarMessage()**](MessageApi.md#unstarMessage) | **POST** /message/{message_id}/unstar | Unstar message |
 | [**updateMessage()**](MessageApi.md#updateMessage) | **POST** /message/{message_id}/update | Edit message by message ID before 15 minutes |
+| [**voteInPoll()**](MessageApi.md#voteInPoll) | **POST** /message/{message_id}/poll-vote | Vote in a poll |
 
 
 ## `deleteMessage()`
@@ -794,6 +795,72 @@ try {
 ### Return type
 
 [**\SdkWhatsappWebMultiDevice\Model\SendResponse**](../Model/SendResponse.md)
+
+### Authorization
+
+[basicAuth](../../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `voteInPoll()`
+
+```php
+voteInPoll($message_id, $vote_in_poll_request, $x_device_id): \SdkWhatsappWebMultiDevice\Model\PollVoteResponse
+```
+
+Vote in a poll
+
+Use the original poll ID and the same chat. The selected account needs the stored poll, its options and its encryption secret. For a group poll created with a phone number, GOWA checks the current group addressing mode before voting. The response contains the new vote message ID.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure HTTP basic authorization: basicAuth
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
+              ->setUsername('YOUR_USERNAME')
+              ->setPassword('YOUR_PASSWORD');
+
+
+$apiInstance = new SdkWhatsappWebMultiDevice\Api\MessageApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$message_id = 'message_id_example'; // string | Poll creation message ID
+$vote_in_poll_request = new \SdkWhatsappWebMultiDevice\Model\VoteInPollRequest(); // \SdkWhatsappWebMultiDevice\Model\VoteInPollRequest
+$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the `device_id` query parameter. Use `%20` for a space and `%2B` for a plus in both the header and query. A raw `+` in the header means a space on existing REST routes and a literal plus on `/send/blasts` and its subroutes. Query strings always interpret a raw `+` as a space.
+
+try {
+    $result = $apiInstance->voteInPoll($message_id, $vote_in_poll_request, $x_device_id);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling MessageApi->voteInPoll: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **message_id** | **string**| Poll creation message ID | |
+| **vote_in_poll_request** | [**\SdkWhatsappWebMultiDevice\Model\VoteInPollRequest**](../Model/VoteInPollRequest.md)|  | |
+| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space. | [optional] |
+
+### Return type
+
+[**\SdkWhatsappWebMultiDevice\Model\PollVoteResponse**](../Model/PollVoteResponse.md)
 
 ### Authorization
 

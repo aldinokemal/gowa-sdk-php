@@ -141,6 +141,7 @@ Class | Method | HTTP request | Description
 *CallApi* | [**rejectCall**](docs/Api/CallApi.md#rejectcall) | **POST** /call/reject | Reject an incoming call
 *CallApi* | [**startVoiceCall**](docs/Api/CallApi.md#startvoicecall) | **POST** /call/start | Start a 1:1 voice call (beta)
 *ChatApi* | [**archiveChat**](docs/Api/ChatApi.md#archivechat) | **POST** /chat/{chat_jid}/archive | Archive or unarchive a chat
+*ChatApi* | [**deleteChat**](docs/Api/ChatApi.md#deletechat) | **POST** /chat/{chat_jid}/delete | Delete a chat
 *ChatApi* | [**getChatMessages**](docs/Api/ChatApi.md#getchatmessages) | **GET** /chat/{chat_jid}/messages | Get messages from a specific chat
 *ChatApi* | [**listChats**](docs/Api/ChatApi.md#listchats) | **GET** /chats | Get list of chats
 *ChatApi* | [**markChatAsRead**](docs/Api/ChatApi.md#markchatasread) | **POST** /chat/{chat_jid}/read | Mark a chat as read or unread
@@ -188,7 +189,9 @@ Class | Method | HTTP request | Description
 *GroupApi* | [**rejectGroupParticipantRequest**](docs/Api/GroupApi.md#rejectgroupparticipantrequest) | **POST** /group/participant-requests/reject | Reject participant request to join group
 *GroupApi* | [**removeParticipantFromGroup**](docs/Api/GroupApi.md#removeparticipantfromgroup) | **POST** /group/participants/remove | Remove participants from group
 *GroupApi* | [**setGroupAnnounce**](docs/Api/GroupApi.md#setgroupannounce) | **POST** /group/announce | Set group announce mode
+*GroupApi* | [**setGroupJoinApproval**](docs/Api/GroupApi.md#setgroupjoinapproval) | **POST** /group/join-approval | Set group join approval
 *GroupApi* | [**setGroupLocked**](docs/Api/GroupApi.md#setgrouplocked) | **POST** /group/locked | Set group locked status
+*GroupApi* | [**setGroupMemberAddMode**](docs/Api/GroupApi.md#setgroupmemberaddmode) | **POST** /group/member-add-mode | Set group member add mode
 *GroupApi* | [**setGroupName**](docs/Api/GroupApi.md#setgroupname) | **POST** /group/name | Set group name
 *GroupApi* | [**setGroupPhoto**](docs/Api/GroupApi.md#setgroupphoto) | **POST** /group/photo | Set group photo
 *GroupApi* | [**setGroupTopic**](docs/Api/GroupApi.md#setgrouptopic) | **POST** /group/topic | Set group topic
@@ -204,6 +207,7 @@ Class | Method | HTTP request | Description
 *MessageApi* | [**unpinMessage**](docs/Api/MessageApi.md#unpinmessage) | **POST** /message/{message_id}/unpin | Unpin message
 *MessageApi* | [**unstarMessage**](docs/Api/MessageApi.md#unstarmessage) | **POST** /message/{message_id}/unstar | Unstar message
 *MessageApi* | [**updateMessage**](docs/Api/MessageApi.md#updatemessage) | **POST** /message/{message_id}/update | Edit message by message ID before 15 minutes
+*MessageApi* | [**voteInPoll**](docs/Api/MessageApi.md#voteinpoll) | **POST** /message/{message_id}/poll-vote | Vote in a poll
 *NewsletterApi* | [**downloadNewsletterMessageMedia**](docs/Api/NewsletterApi.md#downloadnewslettermessagemedia) | **GET** /newsletter/messages/{server_id}/download | Download media from a newsletter message
 *NewsletterApi* | [**followNewsletter**](docs/Api/NewsletterApi.md#follownewsletter) | **POST** /newsletter/follow | Follow newsletter
 *NewsletterApi* | [**getNewsletterInfo**](docs/Api/NewsletterApi.md#getnewsletterinfo) | **GET** /newsletter/info | Get newsletter (channel) metadata
@@ -236,13 +240,14 @@ Class | Method | HTTP request | Description
 *SendApi* | [**sendLink**](docs/Api/SendApi.md#sendlink) | **POST** /send/link | Send Link
 *SendApi* | [**sendLocation**](docs/Api/SendApi.md#sendlocation) | **POST** /send/location | Send Location
 *SendApi* | [**sendMessage**](docs/Api/SendApi.md#sendmessage) | **POST** /send/message | Send Message
-*SendApi* | [**sendPoll**](docs/Api/SendApi.md#sendpoll) | **POST** /send/poll | Send Poll / Vote
+*SendApi* | [**sendPoll**](docs/Api/SendApi.md#sendpoll) | **POST** /send/poll | Create a poll
 *SendApi* | [**sendPresence**](docs/Api/SendApi.md#sendpresence) | **POST** /send/presence | Send presence status
 *SendApi* | [**sendSticker**](docs/Api/SendApi.md#sendsticker) | **POST** /send/sticker | Send Sticker
 *SendApi* | [**sendVideo**](docs/Api/SendApi.md#sendvideo) | **POST** /send/video | Send Video
 *UserApi* | [**userAvatar**](docs/Api/UserApi.md#useravatar) | **GET** /user/avatar | User Avatar
 *UserApi* | [**userBlock**](docs/Api/UserApi.md#userblock) | **POST** /user/block | Block a user
 *UserApi* | [**userBusinessProfile**](docs/Api/UserApi.md#userbusinessprofile) | **GET** /user/business-profile | Get Business Profile Information
+*UserApi* | [**userChangeAbout**](docs/Api/UserApi.md#userchangeabout) | **POST** /user/about | Update profile About
 *UserApi* | [**userChangeAvatar**](docs/Api/UserApi.md#userchangeavatar) | **POST** /user/avatar | User Change Avatar
 *UserApi* | [**userChangePushName**](docs/Api/UserApi.md#userchangepushname) | **POST** /user/pushname | User Change Push Name
 *UserApi* | [**userCheck**](docs/Api/UserApi.md#usercheck) | **GET** /user/check | Check if user is on WhatsApp
@@ -428,6 +433,8 @@ Class | Method | HTTP request | Description
 - [PinChatResponse](docs/Model/PinChatResponse.md)
 - [PinChatResponseResults](docs/Model/PinChatResponseResults.md)
 - [PinMessageRequest](docs/Model/PinMessageRequest.md)
+- [PollVoteResponse](docs/Model/PollVoteResponse.md)
+- [PollVoteResponseResults](docs/Model/PollVoteResponseResults.md)
 - [ReactMessageRequest](docs/Model/ReactMessageRequest.md)
 - [ReadMessageRequest](docs/Model/ReadMessageRequest.md)
 - [RejectCallRequest](docs/Model/RejectCallRequest.md)
@@ -456,7 +463,9 @@ Class | Method | HTTP request | Description
 - [SetDisappearingTimerResponse](docs/Model/SetDisappearingTimerResponse.md)
 - [SetDisappearingTimerResponseResults](docs/Model/SetDisappearingTimerResponseResults.md)
 - [SetGroupAnnounceRequest](docs/Model/SetGroupAnnounceRequest.md)
+- [SetGroupJoinApprovalRequest](docs/Model/SetGroupJoinApprovalRequest.md)
 - [SetGroupLockedRequest](docs/Model/SetGroupLockedRequest.md)
+- [SetGroupMemberAddModeRequest](docs/Model/SetGroupMemberAddModeRequest.md)
 - [SetGroupNameRequest](docs/Model/SetGroupNameRequest.md)
 - [SetGroupPhotoResponse](docs/Model/SetGroupPhotoResponse.md)
 - [SetGroupPhotoResponseResults](docs/Model/SetGroupPhotoResponseResults.md)
@@ -468,6 +477,7 @@ Class | Method | HTTP request | Description
 - [UpdateMessageRequest](docs/Model/UpdateMessageRequest.md)
 - [UserAvatarResponse](docs/Model/UserAvatarResponse.md)
 - [UserAvatarResponseResults](docs/Model/UserAvatarResponseResults.md)
+- [UserChangeAboutRequest](docs/Model/UserChangeAboutRequest.md)
 - [UserChangePushNameRequest](docs/Model/UserChangePushNameRequest.md)
 - [UserCheckResponse](docs/Model/UserCheckResponse.md)
 - [UserCheckResponseResults](docs/Model/UserCheckResponseResults.md)
@@ -485,6 +495,7 @@ Class | Method | HTTP request | Description
 - [UserSubscribePresenceRequest](docs/Model/UserSubscribePresenceRequest.md)
 - [VoiceCallResponse](docs/Model/VoiceCallResponse.md)
 - [VoiceCallResponseResults](docs/Model/VoiceCallResponseResults.md)
+- [VoteInPollRequest](docs/Model/VoteInPollRequest.md)
 - [WebAuthnAssertion](docs/Model/WebAuthnAssertion.md)
 - [WebAuthnAssertionResponse](docs/Model/WebAuthnAssertionResponse.md)
 
@@ -512,6 +523,6 @@ vendor/bin/phpunit
 
 This PHP package is automatically generated by the [OpenAPI Generator](https://openapi-generator.tech) project:
 
-- API version: `10.4.0`
+- API version: `10.5.0`
     - Generator version: `7.27.0`
 - Build package: `org.openapitools.codegen.languages.PhpClientCodegen`

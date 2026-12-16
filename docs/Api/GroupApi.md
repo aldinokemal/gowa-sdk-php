@@ -22,7 +22,9 @@ All URIs are relative to http://localhost:3000, except if the operation defines 
 | [**rejectGroupParticipantRequest()**](GroupApi.md#rejectGroupParticipantRequest) | **POST** /group/participant-requests/reject | Reject participant request to join group |
 | [**removeParticipantFromGroup()**](GroupApi.md#removeParticipantFromGroup) | **POST** /group/participants/remove | Remove participants from group |
 | [**setGroupAnnounce()**](GroupApi.md#setGroupAnnounce) | **POST** /group/announce | Set group announce mode |
+| [**setGroupJoinApproval()**](GroupApi.md#setGroupJoinApproval) | **POST** /group/join-approval | Set group join approval |
 | [**setGroupLocked()**](GroupApi.md#setGroupLocked) | **POST** /group/locked | Set group locked status |
+| [**setGroupMemberAddMode()**](GroupApi.md#setGroupMemberAddMode) | **POST** /group/member-add-mode | Set group member add mode |
 | [**setGroupName()**](GroupApi.md#setGroupName) | **POST** /group/name | Set group name |
 | [**setGroupPhoto()**](GroupApi.md#setGroupPhoto) | **POST** /group/photo | Set group photo |
 | [**setGroupTopic()**](GroupApi.md#setGroupTopic) | **POST** /group/topic | Set group topic |
@@ -1040,6 +1042,70 @@ try {
 [[Back to Model list]](../../README.md#models)
 [[Back to README]](../../README.md)
 
+## `setGroupJoinApproval()`
+
+```php
+setGroupJoinApproval($set_group_join_approval_request, $x_device_id): \SdkWhatsappWebMultiDevice\Model\GenericResponse
+```
+
+Set group join approval
+
+Require administrator approval for new members or turn it off. This setting does not act on pending requests.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure HTTP basic authorization: basicAuth
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
+              ->setUsername('YOUR_USERNAME')
+              ->setPassword('YOUR_PASSWORD');
+
+
+$apiInstance = new SdkWhatsappWebMultiDevice\Api\GroupApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$set_group_join_approval_request = new \SdkWhatsappWebMultiDevice\Model\SetGroupJoinApprovalRequest(); // \SdkWhatsappWebMultiDevice\Model\SetGroupJoinApprovalRequest
+$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the `device_id` query parameter. Use `%20` for a space and `%2B` for a plus in both the header and query. A raw `+` in the header means a space on existing REST routes and a literal plus on `/send/blasts` and its subroutes. Query strings always interpret a raw `+` as a space.
+
+try {
+    $result = $apiInstance->setGroupJoinApproval($set_group_join_approval_request, $x_device_id);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling GroupApi->setGroupJoinApproval: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **set_group_join_approval_request** | [**\SdkWhatsappWebMultiDevice\Model\SetGroupJoinApprovalRequest**](../Model/SetGroupJoinApprovalRequest.md)|  | |
+| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space. | [optional] |
+
+### Return type
+
+[**\SdkWhatsappWebMultiDevice\Model\GenericResponse**](../Model/GenericResponse.md)
+
+### Authorization
+
+[basicAuth](../../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
 ## `setGroupLocked()`
 
 ```php
@@ -1086,6 +1152,70 @@ try {
 | ------------- | ------------- | ------------- | ------------- |
 | **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space. | [optional] |
 | **set_group_locked_request** | [**\SdkWhatsappWebMultiDevice\Model\SetGroupLockedRequest**](../Model/SetGroupLockedRequest.md)|  | [optional] |
+
+### Return type
+
+[**\SdkWhatsappWebMultiDevice\Model\GenericResponse**](../Model/GenericResponse.md)
+
+### Authorization
+
+[basicAuth](../../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `setGroupMemberAddMode()`
+
+```php
+setGroupMemberAddMode($set_group_member_add_mode_request, $x_device_id): \SdkWhatsappWebMultiDevice\Model\GenericResponse
+```
+
+Set group member add mode
+
+Choose who can add members to this group. Requires group administrator permissions.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure HTTP basic authorization: basicAuth
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
+              ->setUsername('YOUR_USERNAME')
+              ->setPassword('YOUR_PASSWORD');
+
+
+$apiInstance = new SdkWhatsappWebMultiDevice\Api\GroupApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$set_group_member_add_mode_request = new \SdkWhatsappWebMultiDevice\Model\SetGroupMemberAddModeRequest(); // \SdkWhatsappWebMultiDevice\Model\SetGroupMemberAddModeRequest
+$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the `device_id` query parameter. Use `%20` for a space and `%2B` for a plus in both the header and query. A raw `+` in the header means a space on existing REST routes and a literal plus on `/send/blasts` and its subroutes. Query strings always interpret a raw `+` as a space.
+
+try {
+    $result = $apiInstance->setGroupMemberAddMode($set_group_member_add_mode_request, $x_device_id);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling GroupApi->setGroupMemberAddMode: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **set_group_member_add_mode_request** | [**\SdkWhatsappWebMultiDevice\Model\SetGroupMemberAddModeRequest**](../Model/SetGroupMemberAddModeRequest.md)|  | |
+| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space. | [optional] |
 
 ### Return type
 

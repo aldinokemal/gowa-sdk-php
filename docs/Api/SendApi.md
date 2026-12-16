@@ -28,7 +28,7 @@ All URIs are relative to http://localhost:3000, except if the operation defines 
 | [**sendLink()**](SendApi.md#sendLink) | **POST** /send/link | Send Link |
 | [**sendLocation()**](SendApi.md#sendLocation) | **POST** /send/location | Send Location |
 | [**sendMessage()**](SendApi.md#sendMessage) | **POST** /send/message | Send Message |
-| [**sendPoll()**](SendApi.md#sendPoll) | **POST** /send/poll | Send Poll / Vote |
+| [**sendPoll()**](SendApi.md#sendPoll) | **POST** /send/poll | Create a poll |
 | [**sendPresence()**](SendApi.md#sendPresence) | **POST** /send/presence | Send presence status |
 | [**sendSticker()**](SendApi.md#sendSticker) | **POST** /send/sticker | Send Sticker |
 | [**sendVideo()**](SendApi.md#sendVideo) | **POST** /send/video | Send Video |
@@ -1402,6 +1402,8 @@ sendLink($x_device_id, $idempotency_key, $send_link_request): \SdkWhatsappWebMul
 
 Send Link
 
+Supply phone, link and caption. GOWA fetches page metadata when all three preview fields are empty or omitted. Any nonempty preview field skips page lookup and uses only the supplied preview values.
+
 ### Example
 
 ```php
@@ -1530,6 +1532,8 @@ sendMessage($x_device_id, $idempotency_key, $send_message_request): \SdkWhatsapp
 
 Send Message
 
+Send text to a phone or chat. Only text sent to status@broadcast accepts background_color, text_color and font.
+
 ### Example
 
 ```php
@@ -1592,7 +1596,9 @@ try {
 sendPoll($send_poll_request, $x_device_id, $idempotency_key): \SdkWhatsappWebMultiDevice\Model\SendResponse
 ```
 
-Send Poll / Vote
+Create a poll
+
+Create a new poll. To vote on an existing poll or withdraw a vote, use POST /message/{message_id}/poll-vote with the original poll ID.
 
 ### Example
 
