@@ -24,6 +24,30 @@ composer require aldinokemal/gowa-sdk-php
 
 The Composer package moved from `aldinokemal/sdk-php-whatsapp-web-multidevice`. The PHP namespace remains `SdkWhatsappWebMultiDevice`. Remove the old package requirement and any custom repository for it when migrating. Use named arguments for media send methods if your code used positional arguments with the old development package. New API options changed the generated argument order.
 
+## Account and messaging methods in OpenAPI 10.5.0
+
+Use a client generated from OpenAPI 10.5.0 or later. The 10.4.0
+package predates these methods. With a configured `MessageApi` instance, pass
+the original poll ID, the body and the device ID in that order.
+
+```php
+$selection = new \SdkWhatsappWebMultiDevice\Model\VoteInPollRequest([
+    'phone' => '120363025246125486@g.us',
+    'options' => ['Sushi'],
+]);
+$vote = $messages->voteInPoll($pollID, $selection, 'sales');
+```
+
+Use an empty array to withdraw. Read the vote ID with
+`$vote->getResults()?->getMessageId()`. Device status exposes
+`$status->getResults()?->getIsBusiness()`. False can mean missing metadata or no login.
+
+The [v10 guide](https://docs.gowaoss.dev/advanced/migrate-to-v10) covers
+profile About, group member permissions, status colors and fonts, custom
+link previews and chat deletion. For `sendMessage()` and `sendLink()`, pass
+the device ID first, then the idempotency key or `null`, then the body.
+`ChatApi::deleteChat()` removes the account's conversation and local chat history.
+
 ## CSV Blast in OpenAPI 10.3.0
 
 Blast requires a client generated from OpenAPI 10.3.0 or later and a server
