@@ -177,7 +177,7 @@ jobs:
           export COMPOSER_ROOT_VERSION=${SDK_TAG#v}
           composer --working-dir="$generated" validate --strict
           composer --working-dir="$generated" install --no-dev --no-interaction --prefer-source --no-progress --no-plugins --no-scripts
-          php .github/scripts/smoke.php "$generated"
+          php .github/scripts/smoke.php "$generated" gowa-source/docs/openapi.yaml
 
       - name: Save verified SDK sources
         if: env.PUBLISH == 'true' && steps.source.outputs.already_published != 'true' && steps.source.outputs.skip_release != 'true'
