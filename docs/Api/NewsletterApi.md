@@ -6,17 +6,84 @@ All URIs are relative to http://localhost:3000, except if the operation defines 
 
 | Method | HTTP request | Description |
 | ------------- | ------------- | ------------- |
+| [**createNewsletter()**](NewsletterApi.md#createNewsletter) | **POST** /newsletter/create | Create newsletter |
 | [**downloadNewsletterMessageMedia()**](NewsletterApi.md#downloadNewsletterMessageMedia) | **GET** /newsletter/messages/{server_id}/download | Download media from a newsletter message |
 | [**followNewsletter()**](NewsletterApi.md#followNewsletter) | **POST** /newsletter/follow | Follow newsletter |
 | [**getNewsletterInfo()**](NewsletterApi.md#getNewsletterInfo) | **GET** /newsletter/info | Get newsletter (channel) metadata |
 | [**getNewsletterMessageUpdates()**](NewsletterApi.md#getNewsletterMessageUpdates) | **GET** /newsletter/message-updates | Get newsletter message counters |
 | [**getNewsletterMessages()**](NewsletterApi.md#getNewsletterMessages) | **GET** /newsletter/messages | Get latest newsletter (channel) messages |
 | [**listNewsletterLiveUpdates()**](NewsletterApi.md#listNewsletterLiveUpdates) | **GET** /newsletter/live-updates | List newsletter live-update subscriptions |
+| [**muteNewsletter()**](NewsletterApi.md#muteNewsletter) | **POST** /newsletter/mute | Mute newsletter |
 | [**searchNewsletterDirectory()**](NewsletterApi.md#searchNewsletterDirectory) | **GET** /newsletter/directory | Browse or search the public channel directory |
 | [**subscribeNewsletterLiveUpdates()**](NewsletterApi.md#subscribeNewsletterLiveUpdates) | **POST** /newsletter/live-updates | Subscribe to newsletter live updates |
 | [**unfollowNewsletter()**](NewsletterApi.md#unfollowNewsletter) | **POST** /newsletter/unfollow | Unfollow newsletter |
+| [**unmuteNewsletter()**](NewsletterApi.md#unmuteNewsletter) | **POST** /newsletter/unmute | Unmute newsletter |
 | [**unsubscribeNewsletterLiveUpdates()**](NewsletterApi.md#unsubscribeNewsletterLiveUpdates) | **DELETE** /newsletter/live-updates | Stop renewing newsletter live updates |
 
+
+## `createNewsletter()`
+
+```php
+createNewsletter($create_newsletter_request, $x_device_id): \SdkWhatsappWebMultiDevice\Model\NewsletterInfoResponse
+```
+
+Create newsletter
+
+Create a channel owned by the selected account. The name cannot be blank. If WhatsApp requires acceptance of the channel terms, accept them in the WhatsApp app first.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure HTTP basic authorization: basicAuth
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
+              ->setUsername('YOUR_USERNAME')
+              ->setPassword('YOUR_PASSWORD');
+
+
+$apiInstance = new SdkWhatsappWebMultiDevice\Api\NewsletterApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$create_newsletter_request = new \SdkWhatsappWebMultiDevice\Model\CreateNewsletterRequest(); // \SdkWhatsappWebMultiDevice\Model\CreateNewsletterRequest
+$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the `device_id` query parameter. Use `%20` for a space and `%2B` for a plus in both the header and query. A raw `+` in the header means a space on existing REST routes and a literal plus on `/send/blasts` and its subroutes. Query strings always interpret a raw `+` as a space.
+
+try {
+    $result = $apiInstance->createNewsletter($create_newsletter_request, $x_device_id);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling NewsletterApi->createNewsletter: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **create_newsletter_request** | [**\SdkWhatsappWebMultiDevice\Model\CreateNewsletterRequest**](../Model/CreateNewsletterRequest.md)|  | |
+| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space. | [optional] |
+
+### Return type
+
+[**\SdkWhatsappWebMultiDevice\Model\NewsletterInfoResponse**](../Model/NewsletterInfoResponse.md)
+
+### Authorization
+
+[basicAuth](../../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
 
 ## `downloadNewsletterMessageMedia()`
 
@@ -416,6 +483,70 @@ try {
 [[Back to Model list]](../../README.md#models)
 [[Back to README]](../../README.md)
 
+## `muteNewsletter()`
+
+```php
+muteNewsletter($follow_newsletter_request, $x_device_id): \SdkWhatsappWebMultiDevice\Model\GenericResponse
+```
+
+Mute newsletter
+
+Mute notifications from a followed or owned channel.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure HTTP basic authorization: basicAuth
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
+              ->setUsername('YOUR_USERNAME')
+              ->setPassword('YOUR_PASSWORD');
+
+
+$apiInstance = new SdkWhatsappWebMultiDevice\Api\NewsletterApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$follow_newsletter_request = new \SdkWhatsappWebMultiDevice\Model\FollowNewsletterRequest(); // \SdkWhatsappWebMultiDevice\Model\FollowNewsletterRequest
+$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the `device_id` query parameter. Use `%20` for a space and `%2B` for a plus in both the header and query. A raw `+` in the header means a space on existing REST routes and a literal plus on `/send/blasts` and its subroutes. Query strings always interpret a raw `+` as a space.
+
+try {
+    $result = $apiInstance->muteNewsletter($follow_newsletter_request, $x_device_id);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling NewsletterApi->muteNewsletter: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **follow_newsletter_request** | [**\SdkWhatsappWebMultiDevice\Model\FollowNewsletterRequest**](../Model/FollowNewsletterRequest.md)|  | |
+| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space. | [optional] |
+
+### Return type
+
+[**\SdkWhatsappWebMultiDevice\Model\GenericResponse**](../Model/GenericResponse.md)
+
+### Authorization
+
+[basicAuth](../../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
 ## `searchNewsletterDirectory()`
 
 ```php
@@ -598,6 +729,70 @@ try {
 | ------------- | ------------- | ------------- | ------------- |
 | **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space. | [optional] |
 | **unfollow_newsletter_request** | [**\SdkWhatsappWebMultiDevice\Model\UnfollowNewsletterRequest**](../Model/UnfollowNewsletterRequest.md)|  | [optional] |
+
+### Return type
+
+[**\SdkWhatsappWebMultiDevice\Model\GenericResponse**](../Model/GenericResponse.md)
+
+### Authorization
+
+[basicAuth](../../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `unmuteNewsletter()`
+
+```php
+unmuteNewsletter($follow_newsletter_request, $x_device_id): \SdkWhatsappWebMultiDevice\Model\GenericResponse
+```
+
+Unmute newsletter
+
+Turn notifications from a followed or owned channel back on.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure HTTP basic authorization: basicAuth
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
+              ->setUsername('YOUR_USERNAME')
+              ->setPassword('YOUR_PASSWORD');
+
+
+$apiInstance = new SdkWhatsappWebMultiDevice\Api\NewsletterApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$follow_newsletter_request = new \SdkWhatsappWebMultiDevice\Model\FollowNewsletterRequest(); // \SdkWhatsappWebMultiDevice\Model\FollowNewsletterRequest
+$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the `device_id` query parameter. Use `%20` for a space and `%2B` for a plus in both the header and query. A raw `+` in the header means a space on existing REST routes and a literal plus on `/send/blasts` and its subroutes. Query strings always interpret a raw `+` as a space.
+
+try {
+    $result = $apiInstance->unmuteNewsletter($follow_newsletter_request, $x_device_id);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling NewsletterApi->unmuteNewsletter: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **follow_newsletter_request** | [**\SdkWhatsappWebMultiDevice\Model\FollowNewsletterRequest**](../Model/FollowNewsletterRequest.md)|  | |
+| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space. | [optional] |
 
 ### Return type
 

@@ -1,6 +1,6 @@
 # SdkWhatsappWebMultiDevice\CallApi
 
-Incoming call logs, rejection and optional experimental voice controls
+Incoming call logs, rejection and optional experimental voice and video controls
 
 All URIs are relative to http://localhost:3000, except if the operation defines another base path.
 
@@ -12,6 +12,7 @@ All URIs are relative to http://localhost:3000, except if the operation defines 
 | [**getVoiceCallStatus()**](CallApi.md#getVoiceCallStatus) | **GET** /call/status | Inspect the current or last ended voice call (beta) |
 | [**hangupVoiceCall()**](CallApi.md#hangupVoiceCall) | **POST** /call/hangup | End an answered call or cancel an outgoing call (beta) |
 | [**listCallLogs()**](CallApi.md#listCallLogs) | **GET** /call/logs | Get list of call logs |
+| [**openCallVideo()**](CallApi.md#openCallVideo) | **GET** /call/video | Upgrade to a bidirectional video WebSocket (experimental) |
 | [**openVoiceCallAudio()**](CallApi.md#openVoiceCallAudio) | **GET** /call/audio | Upgrade to a bidirectional voice WebSocket (beta) |
 | [**rejectCall()**](CallApi.md#rejectCall) | **POST** /call/reject | Reject an incoming call |
 | [**startVoiceCall()**](CallApi.md#startVoiceCall) | **POST** /call/start | Start a 1:1 voice call (beta) |
@@ -25,7 +26,7 @@ answerVoiceCall($answer_voice_call_request, $x_device_id): \SdkWhatsappWebMultiD
 
 Answer a ringing 1:1 voice call (beta)
 
-Requires WHATSAPP_VOIP_ENABLED=true. Use the call_id from the selected device's call.offer webhook or ringing status. Auto-reject takes precedence when enabled.
+Requires WHATSAPP_VOIP_ENABLED=true. Use the call_id from the selected device's call.offer webhook or ringing status. Auto-reject takes precedence when enabled. Match video to the ringing call's video flag in /call/status. For a video offer, explicitly set video=true and browser_audio=true and attach both /call/audio and /call/video.
 
 ### Example
 
@@ -89,7 +90,7 @@ controlCallMedia($x_call_token, $call_id, $action, $x_device_id, $audio, $consen
 
 Play audio or control recording on an opted-in call (beta)
 
-Use the media_token from start or answer with media_control=true. Send play as multipart with one audio upload. Other actions accept JSON or multipart. Recording requires consent=true and starts after acceptance. A completed recording can be discarded even after hangup.
+Use the media_token from start or answer with media_control=true. Playback and recording only handle audio, including on video calls. Send play as multipart with one audio upload. Other actions accept JSON or multipart. Recording requires consent=true and starts after acceptance. A completed recording can be discarded even after hangup.
 
 ### Example
 
@@ -227,7 +228,7 @@ getVoiceCallStatus($x_device_id): \SdkWhatsappWebMultiDevice\Model\VoiceCallResp
 
 Inspect the current or last ended voice call (beta)
 
-Requires WHATSAPP_VOIP_ENABLED=true. Returns idle when no call is known. Call state and audio counters are cleared on disconnect.
+Requires WHATSAPP_VOIP_ENABLED=true. Returns idle when no call is known. Check video before answering. Call state and media counters are cleared on device disconnect. Status never includes attach tokens.
 
 ### Example
 
@@ -413,6 +414,69 @@ try {
 [[Back to Model list]](../../README.md#models)
 [[Back to README]](../../README.md)
 
+## `openCallVideo()`
+
+```php
+openCallVideo($device_id, $call_id)
+```
+
+Upgrade to a bidirectional video WebSocket (experimental)
+
+Use a WebSocket client. Generated HTTP methods only describe the upgrade request and cannot stream video. Requires a start or answer response with video=true and browser_audio=true. Attach within 15 seconds using the same device, call, authentication and trusted origin as /call/audio. Keep the audio socket open. Send the one-use video_token as the first text message within 5 seconds of upgrade. Wait for ready. When GOWA sends the text message keyframe, send a new IDR. After acceptance, send keyframe as text to request a new IDR from the peer. These requests are rate-limited. In both directions each binary message contains one orientation byte (0 to 3 clockwise quarter turns) followed by one H.264 Annex B access unit of at most 184320 bytes. Send at 15 fps after acceptance. Keep the socket open while the camera is paused and respond to WebSocket pings. Closing either socket ends the call.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure HTTP basic authorization: basicAuth
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
+              ->setUsername('YOUR_USERNAME')
+              ->setPassword('YOUR_PASSWORD');
+
+
+$apiInstance = new SdkWhatsappWebMultiDevice\Api\CallApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$device_id = 'device_id_example'; // string | Exact device slot that started or answered this call
+$call_id = 'call_id_example'; // string
+
+try {
+    $apiInstance->openCallVideo($device_id, $call_id);
+} catch (Exception $e) {
+    echo 'Exception when calling CallApi->openCallVideo: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **device_id** | **string**| Exact device slot that started or answered this call | |
+| **call_id** | **string**|  | |
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+[basicAuth](../../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: Not defined
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
 ## `openVoiceCallAudio()`
 
 ```php
@@ -548,7 +612,7 @@ startVoiceCall($start_voice_call_request, $x_device_id): \SdkWhatsappWebMultiDev
 
 Start a 1:1 voice call (beta)
 
-Requires WHATSAPP_VOIP_ENABLED=true and a direct connection. Only one call can run per device. A successful response does not guarantee acceptance or two-way audio. Check /call/status before retrying.
+Requires WHATSAPP_VOIP_ENABLED=true and a direct connection. Only one call can run per device. A successful response does not guarantee acceptance or two-way audio. Check /call/status before retrying. When /app/info reports video_calls=true, set video=true and browser_audio=true to start with video. Attach both /call/audio and /call/video. A voice call cannot switch to video later.
 
 ### Example
 

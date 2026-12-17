@@ -1304,6 +1304,8 @@ setGroupPhoto($group_id, $x_device_id, $photo): \SdkWhatsappWebMultiDevice\Model
 
 Set group photo
 
+Upload `photo` to replace the group photo. Send only `group_id` to remove the current photo.
+
 ### Example
 
 ```php

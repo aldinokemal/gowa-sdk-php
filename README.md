@@ -175,6 +175,7 @@ Class | Method | HTTP request | Description
 *CallApi* | [**getVoiceCallStatus**](docs/Api/CallApi.md#getvoicecallstatus) | **GET** /call/status | Inspect the current or last ended voice call (beta)
 *CallApi* | [**hangupVoiceCall**](docs/Api/CallApi.md#hangupvoicecall) | **POST** /call/hangup | End an answered call or cancel an outgoing call (beta)
 *CallApi* | [**listCallLogs**](docs/Api/CallApi.md#listcalllogs) | **GET** /call/logs | Get list of call logs
+*CallApi* | [**openCallVideo**](docs/Api/CallApi.md#opencallvideo) | **GET** /call/video | Upgrade to a bidirectional video WebSocket (experimental)
 *CallApi* | [**openVoiceCallAudio**](docs/Api/CallApi.md#openvoicecallaudio) | **GET** /call/audio | Upgrade to a bidirectional voice WebSocket (beta)
 *CallApi* | [**rejectCall**](docs/Api/CallApi.md#rejectcall) | **POST** /call/reject | Reject an incoming call
 *CallApi* | [**startVoiceCall**](docs/Api/CallApi.md#startvoicecall) | **POST** /call/start | Start a 1:1 voice call (beta)
@@ -246,15 +247,18 @@ Class | Method | HTTP request | Description
 *MessageApi* | [**unstarMessage**](docs/Api/MessageApi.md#unstarmessage) | **POST** /message/{message_id}/unstar | Unstar message
 *MessageApi* | [**updateMessage**](docs/Api/MessageApi.md#updatemessage) | **POST** /message/{message_id}/update | Edit message by message ID before 15 minutes
 *MessageApi* | [**voteInPoll**](docs/Api/MessageApi.md#voteinpoll) | **POST** /message/{message_id}/poll-vote | Vote in a poll
+*NewsletterApi* | [**createNewsletter**](docs/Api/NewsletterApi.md#createnewsletter) | **POST** /newsletter/create | Create newsletter
 *NewsletterApi* | [**downloadNewsletterMessageMedia**](docs/Api/NewsletterApi.md#downloadnewslettermessagemedia) | **GET** /newsletter/messages/{server_id}/download | Download media from a newsletter message
 *NewsletterApi* | [**followNewsletter**](docs/Api/NewsletterApi.md#follownewsletter) | **POST** /newsletter/follow | Follow newsletter
 *NewsletterApi* | [**getNewsletterInfo**](docs/Api/NewsletterApi.md#getnewsletterinfo) | **GET** /newsletter/info | Get newsletter (channel) metadata
 *NewsletterApi* | [**getNewsletterMessageUpdates**](docs/Api/NewsletterApi.md#getnewslettermessageupdates) | **GET** /newsletter/message-updates | Get newsletter message counters
 *NewsletterApi* | [**getNewsletterMessages**](docs/Api/NewsletterApi.md#getnewslettermessages) | **GET** /newsletter/messages | Get latest newsletter (channel) messages
 *NewsletterApi* | [**listNewsletterLiveUpdates**](docs/Api/NewsletterApi.md#listnewsletterliveupdates) | **GET** /newsletter/live-updates | List newsletter live-update subscriptions
+*NewsletterApi* | [**muteNewsletter**](docs/Api/NewsletterApi.md#mutenewsletter) | **POST** /newsletter/mute | Mute newsletter
 *NewsletterApi* | [**searchNewsletterDirectory**](docs/Api/NewsletterApi.md#searchnewsletterdirectory) | **GET** /newsletter/directory | Browse or search the public channel directory
 *NewsletterApi* | [**subscribeNewsletterLiveUpdates**](docs/Api/NewsletterApi.md#subscribenewsletterliveupdates) | **POST** /newsletter/live-updates | Subscribe to newsletter live updates
 *NewsletterApi* | [**unfollowNewsletter**](docs/Api/NewsletterApi.md#unfollownewsletter) | **POST** /newsletter/unfollow | Unfollow newsletter
+*NewsletterApi* | [**unmuteNewsletter**](docs/Api/NewsletterApi.md#unmutenewsletter) | **POST** /newsletter/unmute | Unmute newsletter
 *NewsletterApi* | [**unsubscribeNewsletterLiveUpdates**](docs/Api/NewsletterApi.md#unsubscribenewsletterliveupdates) | **DELETE** /newsletter/live-updates | Stop renewing newsletter live updates
 *SendApi* | [**cancelBlast**](docs/Api/SendApi.md#cancelblast) | **POST** /send/blasts/{id}/cancel | Cancel a Blast
 *SendApi* | [**cancelScheduledSend**](docs/Api/SendApi.md#cancelscheduledsend) | **POST** /send/schedules/{schedule_id}/cancel | Cancel a scheduled send
@@ -296,6 +300,7 @@ Class | Method | HTTP request | Description
 *UserApi* | [**userMyGroups**](docs/Api/UserApi.md#usermygroups) | **GET** /user/my/groups | List joined groups
 *UserApi* | [**userMyNewsletter**](docs/Api/UserApi.md#usermynewsletter) | **GET** /user/my/newsletters | List followed newsletters
 *UserApi* | [**userMyPrivacy**](docs/Api/UserApi.md#usermyprivacy) | **GET** /user/my/privacy | User My Privacy Setting
+*UserApi* | [**userRemoveAvatar**](docs/Api/UserApi.md#userremoveavatar) | **DELETE** /user/avatar | Remove profile photo
 *UserApi* | [**userSubscribePresence**](docs/Api/UserApi.md#usersubscribepresence) | **POST** /user/presence/subscribe | Subscribe to contact presence
 *UserApi* | [**userUnblock**](docs/Api/UserApi.md#userunblock) | **POST** /user/unblock | Unblock a user
 
@@ -375,6 +380,7 @@ Class | Method | HTTP request | Description
 - [CreateGroupRequest](docs/Model/CreateGroupRequest.md)
 - [CreateGroupResponse](docs/Model/CreateGroupResponse.md)
 - [CreateGroupResponseResults](docs/Model/CreateGroupResponseResults.md)
+- [CreateNewsletterRequest](docs/Model/CreateNewsletterRequest.md)
 - [DeleteMessageRequest](docs/Model/DeleteMessageRequest.md)
 - [DeviceAddResponse](docs/Model/DeviceAddResponse.md)
 - [DeviceAddResponseResults](docs/Model/DeviceAddResponseResults.md)
@@ -561,6 +567,6 @@ vendor/bin/phpunit
 
 This PHP package is automatically generated by the [OpenAPI Generator](https://openapi-generator.tech) project:
 
-- API version: `10.5.0`
+- API version: `10.6.0`
     - Generator version: `7.27.0`
 - Build package: `org.openapitools.codegen.languages.PhpClientCodegen`

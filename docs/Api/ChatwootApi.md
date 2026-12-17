@@ -399,7 +399,7 @@ chatwootUpsertDeviceConfig($device_id, $chatwoot_upsert_device_config_request): 
 
 Create or update a device's Chatwoot config
 
-Routes this device's messages to its own Chatwoot destination (URL + account + inbox + token) instead of the global CHATWOOT_* env config. The URL is canonicalized and validated (http/https only, no embedded credentials, hosts resolving to private/loopback/link-local/metadata addresses are rejected unless allowlisted via CHATWOOT_ALLOWED_HOSTS). On update, an empty `api_token` — or the masked value echoed back from a GET — keeps the stored token. Changing the routing identity (url/account/inbox) is rejected with 409 once the config has linked conversations; delete and recreate the config to rebind.
+Routes this device's messages to its own Chatwoot destination (URL + account + inbox + token) instead of the global CHATWOOT_* env config. The URL is canonicalized and validated (http/https only, no embedded credentials, hosts resolving to private/loopback/link-local/metadata addresses are rejected unless allowlisted via CHATWOOT_ALLOWED_HOSTS). On update, an empty `api_token` — or the masked value echoed back from a GET — keeps the stored token. Changing the routing identity (url/account/inbox) is rejected with 409 once the config has linked conversations; delete and recreate the config to rebind. With `auto_create` and no `inbox_id`, GOWA reuses the API-channel inbox whose webhook points at this device's webhook URL or creates one, then stores its id and signing secret. Set CHATWOOT_WEBHOOK_URL to a public HTTP(S) URL. Supply a new token when provisioning on a different server. An explicit `inbox_id` always selects manual setup.
 
 ### Example
 

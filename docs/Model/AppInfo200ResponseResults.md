@@ -12,6 +12,8 @@ Name | Type | Description | Notes
 **max_video_size** | **int** | Max video upload size in bytes | [optional]
 **max_image_size** | **int** | Max image upload size in bytes | [optional]
 **chatwoot_enabled** | **bool** | Whether Chatwoot integration routes are registered | [optional]
+**remove_avatar** | **bool** | Supports removing the selected account&#39;s profile photo. | [optional]
+**newsletter_management** | **bool** | Supports creating channels and muting or unmuting their notifications. | [optional]
 **profile_about** | **bool** | Supports editing profile About text. | [optional]
 **group_membership_settings** | **bool** | Supports member add mode and join approval changes. | [optional]
 **poll_vote** | **bool** | Supports voting on stored polls. | [optional]
@@ -24,6 +26,7 @@ Name | Type | Description | Notes
 **login_code_body** | **bool** | Whether the pairing phone number can be sent in the request body. | [optional]
 **voip** | [**\SdkWhatsappWebMultiDevice\Model\AppInfo200ResponseResultsVoip**](AppInfo200ResponseResultsVoip.md) |  | [optional]
 **voice_calls** | **bool** | Direct voice controls and browser audio are available on this server. Each device must also meet the proxy and login requirements. | [optional] [default to false]
+**video_calls** | **bool** | The server and verified worker support experimental 1:1 browser video. A missing or false flag means video is unavailable. | [optional] [default to false]
 **call_media** | **bool** | Playback and recording are available for opted-in calls. | [optional] [default to false]
 **webhook_headers** | **bool** | Whether device webhooks accept webhook_headers and several comma-separated URLs. Absent before v10. | [optional]
 

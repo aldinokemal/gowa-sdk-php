@@ -13,6 +13,7 @@ Name | Type | Description | Notes
 **enabled** | **bool** |  | [optional]
 **webhook_url** | **string** | URL to set on this device&#39;s Chatwoot inbox so agent replies route back to this device | [optional]
 **webhook_secret_set** | **bool** | Whether this device has its own webhook secret (the secret itself is never returned) | [optional]
+**inbox_created** | **bool** | Only on a PUT with &#x60;auto_create&#x60; that resolved the inbox; true when a new inbox was created | [optional]
 **created_at** | **\DateTime** |  | [optional]
 **updated_at** | **\DateTime** |  | [optional]
 

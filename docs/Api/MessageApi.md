@@ -489,7 +489,7 @@ revokeMessage($message_id, $x_device_id, $revoke_message_request): \SdkWhatsappW
 
 Revoke Message
 
-Revoke (delete for everyone) a message. Revokes the bot's own message by default. If the target message was sent by another user and is present in chat storage, the original sender is resolved automatically so a group-admin bot can revoke other members' messages (anti-spam use case). The WhatsApp server rejects the request if the bot is not a group admin.
+Revoke (delete for everyone) a message. Revokes the bot's own message by default. If the target message was sent by another user and is present in chat storage, the original sender is resolved automatically so a group-admin bot can revoke other members' messages (anti-spam use case). The WhatsApp server rejects the request if the bot is not a group admin.  To delete one of your own status posts, set `phone` to `status@broadcast` and use the message ID returned when the status was sent. The deletion reaches the contacts that your current status privacy setting includes.
 
 ### Example
 

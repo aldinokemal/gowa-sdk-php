@@ -20,6 +20,7 @@ All URIs are relative to http://localhost:3000, except if the operation defines 
 | [**userMyGroups()**](UserApi.md#userMyGroups) | **GET** /user/my/groups | List joined groups |
 | [**userMyNewsletter()**](UserApi.md#userMyNewsletter) | **GET** /user/my/newsletters | List followed newsletters |
 | [**userMyPrivacy()**](UserApi.md#userMyPrivacy) | **GET** /user/my/privacy | User My Privacy Setting |
+| [**userRemoveAvatar()**](UserApi.md#userRemoveAvatar) | **DELETE** /user/avatar | Remove profile photo |
 | [**userSubscribePresence()**](UserApi.md#userSubscribePresence) | **POST** /user/presence/subscribe | Subscribe to contact presence |
 | [**userUnblock()**](UserApi.md#userUnblock) | **POST** /user/unblock | Unblock a user |
 
@@ -910,6 +911,68 @@ try {
 ### Return type
 
 [**\SdkWhatsappWebMultiDevice\Model\UserPrivacyResponse**](../Model/UserPrivacyResponse.md)
+
+### Authorization
+
+[basicAuth](../../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `userRemoveAvatar()`
+
+```php
+userRemoveAvatar($x_device_id): \SdkWhatsappWebMultiDevice\Model\GenericResponse
+```
+
+Remove profile photo
+
+Delete the profile photo of the selected account.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure HTTP basic authorization: basicAuth
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
+              ->setUsername('YOUR_USERNAME')
+              ->setPassword('YOUR_PASSWORD');
+
+
+$apiInstance = new SdkWhatsappWebMultiDevice\Api\UserApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the `device_id` query parameter. Use `%20` for a space and `%2B` for a plus in both the header and query. A raw `+` in the header means a space on existing REST routes and a literal plus on `/send/blasts` and its subroutes. Query strings always interpret a raw `+` as a space.
+
+try {
+    $result = $apiInstance->userRemoveAvatar($x_device_id);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling UserApi->userRemoveAvatar: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space. | [optional] |
+
+### Return type
+
+[**\SdkWhatsappWebMultiDevice\Model\GenericResponse**](../Model/GenericResponse.md)
 
 ### Authorization
 
