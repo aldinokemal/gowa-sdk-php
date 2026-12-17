@@ -59,6 +59,44 @@ consent. The default device list omits this field for older clients.
 Pass that reference to `createBlast` and reuse the same `idempotency_key`
 only for an identical retry. See the [Blast guide](https://docs.gowaoss.dev/examples/scheduled-sends#gowa-blast).
 
+## Profile photo and channel management in v10.6.0
+
+Check `GET /app/info` before showing these actions. When `results.remove_avatar`
+is true, `$users->userRemoveAvatar('sales')` removes the selected account's
+profile photo. It takes no phone number or file.
+
+When `results.newsletter_management` is true, pass a `CreateNewsletterRequest`
+with a nonblank `name` and optional `description` to
+`$response = $channels->createNewsletter($request, 'sales')`. Use the returned
+`$response->getResults()->getId()` as `newsletter_id` in a
+`FollowNewsletterRequest` for `muteNewsletter()` or `unmuteNewsletter()`.
+Pass the device ID as the second argument to both methods.
+
+## Chatwoot configuration in v10.6.0
+
+To find or create an inbox for a device, set `auto_create` to true and omit
+`inbox_id` in `chatwootUpsertDeviceConfig`. An explicit inbox ID keeps
+manual setup. See the [Chatwoot guide](https://docs.gowaoss.dev/integrations/chatwoot#one-inbox-per-device).
+
+## Experimental video calls
+
+Use the SDK for OpenAPI 10.6.0 with a video-capable worker.
+Check `results.video_calls` in `GET /app/info` first. Before answering, check
+`results.video` and `results.call_id` in `GET /call/status` on the same device.
+Leave the test tone off.
+
+For a ringing video offer, set `call_id`, `browser_audio` and `video` on
+`AnswerVoiceCallRequest` and pass it to `$calls->answerVoiceCall($request, $deviceId)`.
+For outgoing video, pass `target` and the same two enabled flags on a
+`StartVoiceCallRequest` to `$calls->startVoiceCall($request, $deviceId)`.
+
+The SDK handles REST control. Use a separate WebSocket client for
+`/call/audio` and `/call/video`. Attach both within 15 seconds using the same
+device and call ID. Send each single-use token (`audio_token` or `video_token`)
+as its socket's first text message within 5 seconds of opening. Keep the
+tokens out of URLs and logs. The optional `received_video_frames` counter
+tracks incoming H.264 frames at the server.
+
 ## Voice calls in v10.2.0
 
 Use the v10.2.0 client with a compatible server. Check the selected device

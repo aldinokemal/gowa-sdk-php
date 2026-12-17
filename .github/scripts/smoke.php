@@ -4,8 +4,14 @@ declare(strict_types=1);
 
 use SdkWhatsappWebMultiDevice\Api\CallApi;
 use SdkWhatsappWebMultiDevice\Api\DeviceApi;
+use SdkWhatsappWebMultiDevice\Api\NewsletterApi;
 use SdkWhatsappWebMultiDevice\Api\SendApi;
+use SdkWhatsappWebMultiDevice\Api\UserApi;
 use SdkWhatsappWebMultiDevice\Configuration;
+use SdkWhatsappWebMultiDevice\Model\AnswerVoiceCallRequest;
+use SdkWhatsappWebMultiDevice\Model\CreateNewsletterRequest;
+use SdkWhatsappWebMultiDevice\Model\FollowNewsletterRequest;
+use SdkWhatsappWebMultiDevice\Model\StartVoiceCallRequest;
 
 require $argv[1] . '/vendor/autoload.php';
 
@@ -24,6 +30,58 @@ if (method_exists(CallApi::class, 'controlCallMediaRequest')) {
         || !str_contains((string) $voice->getBody(), 'stop_playback')
         || !str_contains((string) $voice->getBody(), 'call-1')) {
         throw new RuntimeException('Invalid device-scoped voice request.');
+    }
+}
+
+if (preg_match('~^  /call/video:~m', file_get_contents($argv[2]))) {
+    $calls = new CallApi(config: $configuration);
+    $video = ['video' => true, 'browser_audio' => true];
+    $start = new StartVoiceCallRequest(['target' => '12025550101'] + $video);
+    $answer = new AnswerVoiceCallRequest(['call_id' => 'call-1'] + $video);
+    foreach ([
+        [$calls->startVoiceCallRequest($start, 'desk'), '/call/start', 'target', '12025550101'],
+        [$calls->answerVoiceCallRequest($answer, 'desk'), '/call/answer', 'call_id', 'call-1'],
+    ] as [$request, $path, $field, $value]) {
+        $body = json_decode((string) $request->getBody(), true, flags: JSON_THROW_ON_ERROR);
+        if ($request->getMethod() !== 'POST' || $request->getRequestTarget() !== $path
+            || $request->getHeaderLine('X-Device-Id') !== 'desk' || $body[$field] !== $value
+            || $body['video'] !== true || $body['browser_audio'] !== true || !empty($body['test_tone'])) {
+            throw new RuntimeException('Invalid device-scoped video request.');
+        }
+    }
+    if ($calls->openCallVideoRequest('desk', 'call-1')->getRequestTarget() !== '/call/video?device_id=desk&call_id=call-1') {
+        throw new RuntimeException('Unexpected video upgrade URL.');
+    }
+}
+
+if (preg_match('~^  /newsletter/create:~m', file_get_contents($argv[2]))) {
+    $input = ['name' => 'Store Updates', 'description' => 'Weekly news'];
+    $id = '120363024512399999@newsletter';
+    $mock = new GuzzleHttp\Handler\MockHandler([
+        new GuzzleHttp\Psr7\Response(200, ['Content-Type' => 'application/json'], json_encode([
+            'code' => 'SUCCESS', 'results' => ['id' => $id],
+        ], JSON_THROW_ON_ERROR)),
+    ]);
+    $channels = new NewsletterApi(new GuzzleHttp\Client(['handler' => $mock]), $configuration);
+    $response = $channels->createNewsletter(new CreateNewsletterRequest($input), 'desk');
+    if ($response->getResults()?->getId() !== $id) {
+        throw new RuntimeException('Missing channel ID in the creation response.');
+    }
+    $channel = ['newsletter_id' => $id];
+    $target = new FollowNewsletterRequest($channel);
+    $users = new UserApi(config: $configuration);
+    foreach ([
+        ['POST', '/newsletter/create', $mock->getLastRequest(), $input],
+        ['POST', '/newsletter/mute', $channels->muteNewsletterRequest($target, 'desk'), $channel],
+        ['POST', '/newsletter/unmute', $channels->unmuteNewsletterRequest($target, 'desk'), $channel],
+        ['DELETE', '/user/avatar', $users->userRemoveAvatarRequest('desk'), null],
+    ] as [$method, $path, $request, $expected]) {
+        $body = (string) $request->getBody();
+        if ($request->getMethod() !== $method || $request->getRequestTarget() !== $path
+            || $request->getHeaderLine('X-Device-Id') !== 'desk'
+            || ($expected === null ? $body !== '' : json_decode($body, true, flags: JSON_THROW_ON_ERROR) != $expected)) {
+            throw new RuntimeException("Invalid device-scoped request for $path.");
+        }
     }
 }
 
