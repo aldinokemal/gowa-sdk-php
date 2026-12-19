@@ -11,5 +11,6 @@ Name | Type | Description | Notes
 **created_at** | **\DateTime** | Chat creation timestamp | [optional]
 **updated_at** | **\DateTime** | Chat last update timestamp | [optional]
 **archived** | **bool** | Whether the chat is archived | [optional]
+**labels** | **string[]** | IDs from GET /labels. Omitted unless include_labels&#x3D;true and the chat has labels. | [optional]
 
 [[Back to Model list]](../../README.md#models) [[Back to API list]](../../README.md#endpoints) [[Back to README]](../../README.md)

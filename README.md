@@ -199,13 +199,19 @@ Class | Method | HTTP request | Description
 *CallApi* | [**rejectCall**](docs/Api/CallApi.md#rejectcall) | **POST** /call/reject | Reject an incoming call
 *CallApi* | [**startVoiceCall**](docs/Api/CallApi.md#startvoicecall) | **POST** /call/start | Start a 1:1 voice call (beta)
 *ChatApi* | [**archiveChat**](docs/Api/ChatApi.md#archivechat) | **POST** /chat/{chat_jid}/archive | Archive or unarchive a chat
+*ChatApi* | [**createLabel**](docs/Api/ChatApi.md#createlabel) | **POST** /labels | Create a label
 *ChatApi* | [**deleteChat**](docs/Api/ChatApi.md#deletechat) | **POST** /chat/{chat_jid}/delete | Delete a chat
+*ChatApi* | [**deleteLabel**](docs/Api/ChatApi.md#deletelabel) | **DELETE** /labels/{label_id} | Delete a label
 *ChatApi* | [**getChatMessages**](docs/Api/ChatApi.md#getchatmessages) | **GET** /chat/{chat_jid}/messages | Get messages from a specific chat
+*ChatApi* | [**labelChat**](docs/Api/ChatApi.md#labelchat) | **POST** /chat/{chat_jid}/label | Add or remove a label on a chat
 *ChatApi* | [**listChats**](docs/Api/ChatApi.md#listchats) | **GET** /chats | Get list of chats
+*ChatApi* | [**listLabels**](docs/Api/ChatApi.md#listlabels) | **GET** /labels | List labels
 *ChatApi* | [**markChatAsRead**](docs/Api/ChatApi.md#markchatasread) | **POST** /chat/{chat_jid}/read | Mark a chat as read or unread
+*ChatApi* | [**muteChat**](docs/Api/ChatApi.md#mutechat) | **POST** /chat/{chat_jid}/mute | Mute or unmute a chat
 *ChatApi* | [**pinChat**](docs/Api/ChatApi.md#pinchat) | **POST** /chat/{chat_jid}/pin | Pin or unpin a chat
 *ChatApi* | [**requestChatHistory**](docs/Api/ChatApi.md#requestchathistory) | **POST** /chat/{chat_jid}/history | Request older chat history from the phone
 *ChatApi* | [**setDisappearingTimer**](docs/Api/ChatApi.md#setdisappearingtimer) | **POST** /chat/{chat_jid}/disappearing | Set disappearing messages timer
+*ChatApi* | [**updateLabel**](docs/Api/ChatApi.md#updatelabel) | **PATCH** /labels/{label_id} | Rename or recolor a label
 *ChatwootApi* | [**chatwootDeleteDeviceConfig**](docs/Api/ChatwootApi.md#chatwootdeletedeviceconfig) | **DELETE** /devices/{device_id}/chatwoot/config | Delete a device&#39;s Chatwoot config
 *ChatwootApi* | [**chatwootDeviceWebhook**](docs/Api/ChatwootApi.md#chatwootdevicewebhook) | **POST** /chatwoot/webhook/{device_id} | Per-device Chatwoot webhook endpoint
 *ChatwootApi* | [**chatwootGetDeviceConfig**](docs/Api/ChatwootApi.md#chatwootgetdeviceconfig) | **GET** /devices/{device_id}/chatwoot/config | Get a device&#39;s Chatwoot config
@@ -399,6 +405,7 @@ Class | Method | HTTP request | Description
 - [CreateGroupRequest](docs/Model/CreateGroupRequest.md)
 - [CreateGroupResponse](docs/Model/CreateGroupResponse.md)
 - [CreateGroupResponseResults](docs/Model/CreateGroupResponseResults.md)
+- [CreateLabelRequest](docs/Model/CreateLabelRequest.md)
 - [CreateNewsletterRequest](docs/Model/CreateNewsletterRequest.md)
 - [DeleteMessageRequest](docs/Model/DeleteMessageRequest.md)
 - [DeviceAddResponse](docs/Model/DeviceAddResponse.md)
@@ -444,6 +451,13 @@ Class | Method | HTTP request | Description
 - [InteractiveNativeFlowButton](docs/Model/InteractiveNativeFlowButton.md)
 - [InteractiveSendRequest](docs/Model/InteractiveSendRequest.md)
 - [JoinGroupWithLinkRequest](docs/Model/JoinGroupWithLinkRequest.md)
+- [Label](docs/Model/Label.md)
+- [LabelChatRequest](docs/Model/LabelChatRequest.md)
+- [LabelChatResponse](docs/Model/LabelChatResponse.md)
+- [LabelChatResponseResults](docs/Model/LabelChatResponseResults.md)
+- [LabelListResponse](docs/Model/LabelListResponse.md)
+- [LabelListResponseResults](docs/Model/LabelListResponseResults.md)
+- [LabelResponse](docs/Model/LabelResponse.md)
 - [LeaveGroupRequest](docs/Model/LeaveGroupRequest.md)
 - [LoginDeviceWithCodeRequest](docs/Model/LoginDeviceWithCodeRequest.md)
 - [ManageParticipantRequest](docs/Model/ManageParticipantRequest.md)
@@ -453,6 +467,9 @@ Class | Method | HTTP request | Description
 - [MarkChatAsReadResponse](docs/Model/MarkChatAsReadResponse.md)
 - [MarkChatAsReadResponseResults](docs/Model/MarkChatAsReadResponseResults.md)
 - [MarkMessagePlayedRequest](docs/Model/MarkMessagePlayedRequest.md)
+- [MuteChatRequest](docs/Model/MuteChatRequest.md)
+- [MuteChatResponse](docs/Model/MuteChatResponse.md)
+- [MuteChatResponseResults](docs/Model/MuteChatResponseResults.md)
 - [MyBlocklistResponse](docs/Model/MyBlocklistResponse.md)
 - [MyBlocklistResponseResults](docs/Model/MyBlocklistResponseResults.md)
 - [MyListContacts](docs/Model/MyListContacts.md)
@@ -537,6 +554,7 @@ Class | Method | HTTP request | Description
 - [StartVoiceCallRequest](docs/Model/StartVoiceCallRequest.md)
 - [UnfollowNewsletterRequest](docs/Model/UnfollowNewsletterRequest.md)
 - [UpdateDeviceWebhookRequest](docs/Model/UpdateDeviceWebhookRequest.md)
+- [UpdateLabelRequest](docs/Model/UpdateLabelRequest.md)
 - [UpdateMessageRequest](docs/Model/UpdateMessageRequest.md)
 - [UserAvatarResponse](docs/Model/UserAvatarResponse.md)
 - [UserAvatarResponseResults](docs/Model/UserAvatarResponseResults.md)
@@ -586,6 +604,6 @@ vendor/bin/phpunit
 
 This PHP package is automatically generated by the [OpenAPI Generator](https://openapi-generator.tech) project:
 
-- API version: `10.6.0`
+- API version: `10.7.0`
     - Generator version: `7.27.0`
 - Build package: `org.openapitools.codegen.languages.PhpClientCodegen`
