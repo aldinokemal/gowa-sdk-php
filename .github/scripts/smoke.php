@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use SdkWhatsappWebMultiDevice\Api\CallApi;
+use SdkWhatsappWebMultiDevice\Api\ChatApi;
 use SdkWhatsappWebMultiDevice\Api\DeviceApi;
+use SdkWhatsappWebMultiDevice\Api\MessageApi;
 use SdkWhatsappWebMultiDevice\Api\NewsletterApi;
 use SdkWhatsappWebMultiDevice\Api\SendApi;
 use SdkWhatsappWebMultiDevice\Api\UserApi;
@@ -11,7 +13,10 @@ use SdkWhatsappWebMultiDevice\Configuration;
 use SdkWhatsappWebMultiDevice\Model\AnswerVoiceCallRequest;
 use SdkWhatsappWebMultiDevice\Model\CreateNewsletterRequest;
 use SdkWhatsappWebMultiDevice\Model\FollowNewsletterRequest;
+use SdkWhatsappWebMultiDevice\Model\MuteChatRequest;
+use SdkWhatsappWebMultiDevice\Model\PinMessageRequest;
 use SdkWhatsappWebMultiDevice\Model\StartVoiceCallRequest;
+use SdkWhatsappWebMultiDevice\Model\UpdateLabelRequest;
 
 require $argv[1] . '/vendor/autoload.php';
 
@@ -81,6 +86,48 @@ if (preg_match('~^  /newsletter/create:~m', file_get_contents($argv[2]))) {
             || $request->getHeaderLine('X-Device-Id') !== 'desk'
             || ($expected === null ? $body !== '' : json_decode($body, true, flags: JSON_THROW_ON_ERROR) != $expected)) {
             throw new RuntimeException("Invalid device-scoped request for $path.");
+        }
+    }
+}
+
+if (preg_match('~^  /labels:~m', file_get_contents($argv[2]))) {
+    $chats = new ChatApi(config: $configuration);
+    $jid = '12025550101@s.whatsapp.net';
+    // Existing callers pass the content type in positions 7 and 10.
+    foreach ([
+        [$chats->listChatsRequest('desk', 10, 0, null, false, null, 'application/json'), $chats->listChatsRequest('desk', 10)],
+        [
+            $chats->getChatMessagesRequest($jid, 'desk', 10, 0, null, null, false, null, null, 'application/json'),
+            $chats->getChatMessagesRequest($jid, 'desk', 10),
+        ],
+    ] as [$legacy, $current]) {
+        if ($legacy->getRequestTarget() !== $current->getRequestTarget()
+            || $legacy->getHeaderLine('Content-Type') !== 'application/json') {
+            throw new RuntimeException('A legacy content type was sent as a label option.');
+        }
+    }
+
+    $list = $chats->listChatsRequest(x_device_id: 'desk', label_id: '0');
+    $withLabels = $chats->listChatsRequest('desk', 10, 0, null, false, null, '5', true, 'application/json');
+    $history = $chats->getChatMessagesRequest($jid, 'desk', 10, 0, null, null, false, null, null, false, 'application/json');
+    parse_str($list->getUri()->getQuery(), $filters);
+    parse_str($withLabels->getUri()->getQuery(), $included);
+    parse_str($history->getUri()->getQuery(), $options);
+    if ($filters['label_id'] !== '0' || isset($filters['include_labels'])
+        || $included['label_id'] !== '5' || $included['include_labels'] !== '1' || $options['include_labels'] !== '0') {
+        throw new RuntimeException('Incorrect chat label filter or inclusion flag.');
+    }
+
+    $messages = new MessageApi(config: $configuration);
+    foreach ([
+        [$chats->updateLabelRequest('5', new UpdateLabelRequest(['name' => 'Paid']), 'desk'), ['name' => 'Paid']],
+        [$chats->updateLabelRequest('5', new UpdateLabelRequest(['color' => 0]), 'desk'), ['color' => 0]],
+        [$chats->muteChatRequest($jid, new MuteChatRequest(['muted' => false]), 'desk'), ['muted' => false]],
+        [$messages->pinMessageRequest('7', new PinMessageRequest(['phone' => $jid]), 'desk'), ['phone' => $jid]],
+    ] as [$request, $expected]) {
+        if ($request->getHeaderLine('X-Device-Id') !== 'desk'
+            || json_decode((string) $request->getBody(), true, flags: JSON_THROW_ON_ERROR) !== $expected) {
+            throw new RuntimeException('Invalid device or unexpected default in ' . $request->getRequestTarget());
         }
     }
 }

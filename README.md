@@ -24,6 +24,25 @@ composer require aldinokemal/gowa-sdk-php
 
 The Composer package moved from `aldinokemal/sdk-php-whatsapp-web-multidevice`. The PHP namespace remains `SdkWhatsappWebMultiDevice`. Remove the old package requirement and any custom repository for it when migrating. Use named arguments for media send methods if your code used positional arguments with the old development package. New API options changed the generated argument order.
 
+## Chat labels and notifications in OpenAPI 10.7.0
+
+Use named arguments to filter chats and request their label IDs independently.
+With a configured `ChatApi` instance, these calls select the same device.
+
+```php
+$page = $chats->listChats(x_device_id: 'sales', label_id: '5', include_labels: true);
+$history = $chats->getChatMessages($jid, x_device_id: 'sales', include_labels: true);
+```
+
+Both reads omit label IDs by default. Existing calls that pass `application/json`
+as the seventh argument to `listChats()` or the tenth to `getChatMessages()`
+still work. When passing label options by position, the content type moves to
+the ninth and eleventh arguments respectively.
+
+When renaming a label, omit `color` to keep its current color. In a
+`MuteChatRequest`, set `muted` to `false` to unmute. Set it to `true` and
+omit `duration_seconds` to mute indefinitely.
+
 ## Account and messaging methods in OpenAPI 10.5.0
 
 Use a client generated from OpenAPI 10.5.0 or later. The 10.4.0
