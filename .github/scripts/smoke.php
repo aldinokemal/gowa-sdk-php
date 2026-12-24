@@ -5,6 +5,7 @@ declare(strict_types=1);
 use SdkWhatsappWebMultiDevice\Api\CallApi;
 use SdkWhatsappWebMultiDevice\Api\ChatApi;
 use SdkWhatsappWebMultiDevice\Api\DeviceApi;
+use SdkWhatsappWebMultiDevice\Api\GroupApi;
 use SdkWhatsappWebMultiDevice\Api\MessageApi;
 use SdkWhatsappWebMultiDevice\Api\NewsletterApi;
 use SdkWhatsappWebMultiDevice\Api\SendApi;
@@ -13,6 +14,7 @@ use SdkWhatsappWebMultiDevice\Configuration;
 use SdkWhatsappWebMultiDevice\Model\AnswerVoiceCallRequest;
 use SdkWhatsappWebMultiDevice\Model\CreateNewsletterRequest;
 use SdkWhatsappWebMultiDevice\Model\FollowNewsletterRequest;
+use SdkWhatsappWebMultiDevice\Model\ManageParticipantRequest;
 use SdkWhatsappWebMultiDevice\Model\MuteChatRequest;
 use SdkWhatsappWebMultiDevice\Model\PinMessageRequest;
 use SdkWhatsappWebMultiDevice\Model\StartVoiceCallRequest;
@@ -129,6 +131,36 @@ if (preg_match('~^  /labels:~m', file_get_contents($argv[2]))) {
             || json_decode((string) $request->getBody(), true, flags: JSON_THROW_ON_ERROR) !== $expected) {
             throw new RuntimeException('Invalid device or unexpected default in ' . $request->getRequestTarget());
         }
+    }
+}
+
+// Callers of 10.8 and earlier pass the body, then the content type, after the device.
+$members = ['group_id' => '120363025246125486@g.us', 'participants' => ['12025550101']];
+$mock = new GuzzleHttp\Handler\MockHandler();
+$groups = new GroupApi(new GuzzleHttp\Client(['handler' => $mock]), $configuration);
+$calls = [];
+foreach ([new ManageParticipantRequest($members), $members] as $body) {
+    foreach (['', 'WithHttpInfo', 'Async', 'AsyncWithHttpInfo'] as $variant) {
+        $calls[] = [$variant, ['desk', $body], ''];
+        $calls[] = [$variant, ['desk', $body, 'application/json'], ''];
+        if (version_compare(getenv('COMPOSER_ROOT_VERSION') ?: '0', '10.9.0', '>=')) {
+            $calls[] = [$variant, ['desk', null, $body, 'application/json'], ''];
+            $calls[] = [$variant, ['desk', 'add-1', $body], 'add-1'];
+        }
+    }
+}
+foreach ($calls as [$variant, $arguments, $key]) {
+    $mock->append(new GuzzleHttp\Psr7\Response(200, ['Content-Type' => 'application/json'], '{}'));
+    $result = $groups->{"addParticipantToGroup$variant"}(...$arguments);
+    if ($result instanceof GuzzleHttp\Promise\PromiseInterface) {
+        $result->wait();
+    }
+    $request = $mock->getLastRequest();
+    $sent = json_decode((string) $request->getBody(), true, flags: JSON_THROW_ON_ERROR);
+    if ($request->getHeaderLine('X-Device-Id') !== 'desk' || $request->getHeaderLine('Idempotency-Key') !== $key
+        || $request->getHeaderLine('Content-Type') !== 'application/json'
+        || array_intersect_key($sent, $members) !== $members) {
+        throw new RuntimeException("addParticipantToGroup$variant sent the wrong key, content type or body.");
     }
 }
 

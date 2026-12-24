@@ -24,6 +24,8 @@ composer require aldinokemal/gowa-sdk-php
 
 The Composer package moved from `aldinokemal/sdk-php-whatsapp-web-multidevice`. The PHP namespace remains `SdkWhatsappWebMultiDevice`. Remove the old package requirement and any custom repository for it when migrating. Use named arguments for media send methods if your code used positional arguments with the old development package. New API options changed the generated argument order.
 
+From OpenAPI 10.9.0, `addParticipantToGroup()` takes an optional idempotency key before the body. Calls in the old order still work.
+
 ## Chat labels and notifications in OpenAPI 10.7.0
 
 Use named arguments to filter chats and request their label IDs independently.

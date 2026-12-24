@@ -166,6 +166,7 @@ jobs:
 
           php .github/scripts/fix-send-multipart.php "$generated"
           php .github/scripts/fix-chat-arguments.php "$generated"
+          php .github/scripts/fix-group-arguments.php "$generated"
 
       - name: Verify the PHP SDK
         if: steps.source.outputs.already_published != 'true' && steps.source.outputs.skip_release != 'true'
