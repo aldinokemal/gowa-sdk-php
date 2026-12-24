@@ -33,10 +33,12 @@ All URIs are relative to http://localhost:3000, except if the operation defines 
 ## `addParticipantToGroup()`
 
 ```php
-addParticipantToGroup($x_device_id, $manage_participant_request): \SdkWhatsappWebMultiDevice\Model\ManageParticipantResponse
+addParticipantToGroup($x_device_id, $idempotency_key, $manage_participant_request): \SdkWhatsappWebMultiDevice\Model\ManageParticipantResponse
 ```
 
 Adding more participants to group
+
+Set `send_invite` to send a private invitation if WhatsApp refuses an add and supplies a valid invitation code for that participant. The add still reports an error. Check `add_request` for the separate invitation outcome. Invitations count toward send pacing. A refused invitation is reported in `invite_error` instead of HTTP 429. An `Idempotency-Key` deduplicates invitations per group and recipient. A retry runs the add again.
 
 ### Example
 
@@ -58,10 +60,11 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\GroupApi(
     $config
 );
 $x_device_id = my-device-id; // string | Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the `device_id` query parameter. Use `%20` for a space and `%2B` for a plus in both the header and query. A raw `+` in the header means a space on existing REST routes and a literal plus on `/send/blasts` and its subroutes. Query strings always interpret a raw `+` as a space.
+$idempotency_key = order-1042-confirmation; // string | Omit this header or send it once. For compatibility, one empty value counts as omitted and identical nonempty values count as one key. Conflicting values or repeated empty headers return 400 INVALID_IDEMPOTENCY_KEY. Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable ASCII characters) and the sending account, so a repeat with the same key returns the first send's `message_id` without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour memory window returns 409 IDEMPOTENCY_KEY_REUSED. Remembered in memory for 24 hours and, with chat storage on, in the message history. For scheduled sends, the key is scoped to the device slot. Repeating the key for the same recipient returns the original `schedule_id` and times while the schedule is retained, even after a restart or cancellation. Changing the recipient returns 409 IDEMPOTENCY_KEY_REUSED. Use a fresh key for each new schedule.
 $manage_participant_request = new \SdkWhatsappWebMultiDevice\Model\ManageParticipantRequest(); // \SdkWhatsappWebMultiDevice\Model\ManageParticipantRequest
 
 try {
-    $result = $apiInstance->addParticipantToGroup($x_device_id, $manage_participant_request);
+    $result = $apiInstance->addParticipantToGroup($x_device_id, $idempotency_key, $manage_participant_request);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling GroupApi->addParticipantToGroup: ', $e->getMessage(), PHP_EOL;
@@ -73,6 +76,7 @@ try {
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
 | **x_device_id** | **string**| Device identifier for multi-device support. Required when multiple devices are registered. If only one device is registered, it will be used as the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space. | [optional] |
+| **idempotency_key** | **string**| Omit this header or send it once. For compatibility, one empty value counts as omitted and identical nonempty values count as one key. Conflicting values or repeated empty headers return 400 INVALID_IDEMPOTENCY_KEY. Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable ASCII characters) and the sending account, so a repeat with the same key returns the first send&#39;s &#x60;message_id&#x60; without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour memory window returns 409 IDEMPOTENCY_KEY_REUSED. Remembered in memory for 24 hours and, with chat storage on, in the message history. For scheduled sends, the key is scoped to the device slot. Repeating the key for the same recipient returns the original &#x60;schedule_id&#x60; and times while the schedule is retained, even after a restart or cancellation. Changing the recipient returns 409 IDEMPOTENCY_KEY_REUSED. Use a fresh key for each new schedule. | [optional] |
 | **manage_participant_request** | [**\SdkWhatsappWebMultiDevice\Model\ManageParticipantRequest**](../Model/ManageParticipantRequest.md)|  | [optional] |
 
 ### Return type

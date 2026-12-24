@@ -4,7 +4,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**code** | **string** | HTTP Status Code | [optional]
+**code** | **string** | SYSTEM_CODE_ERROR | [optional]
 **message** | **string** | Detail error message | [optional]
 **results** | **object** | additional data | [optional]
 

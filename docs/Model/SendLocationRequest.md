@@ -14,6 +14,8 @@ Name | Type | Description | Notes
 **phone** | **string** | Phone number with country code | [optional]
 **latitude** | **string** | Latitude coordinate | [optional]
 **longitude** | **string** | Longitude coordinate | [optional]
+**name** | **string** | Optional place name | [optional]
+**address** | **string** | Optional place address | [optional]
 **is_forwarded** | **bool** | Whether this is a forwarded message | [optional]
 **duration** | **int** | Disappearing message duration in seconds. Allowed values: 0 (no expiry), 86400 (24h), 604800 (7d), 7776000 (90d). | [optional]
 
