@@ -13,6 +13,7 @@ use SdkWhatsappWebMultiDevice\Api\UserApi;
 use SdkWhatsappWebMultiDevice\Configuration;
 use SdkWhatsappWebMultiDevice\Model\AnswerVoiceCallRequest;
 use SdkWhatsappWebMultiDevice\Model\CreateNewsletterRequest;
+use SdkWhatsappWebMultiDevice\Model\DeviceApiKeyRequest;
 use SdkWhatsappWebMultiDevice\Model\FollowNewsletterRequest;
 use SdkWhatsappWebMultiDevice\Model\ManageParticipantRequest;
 use SdkWhatsappWebMultiDevice\Model\MuteChatRequest;
@@ -26,6 +27,51 @@ $configuration = (new Configuration())->setHost('https://example.invalid');
 $devices = new DeviceApi(config: $configuration);
 if ((string) $devices->listDevicesRequest(limit: 25, offset: 50)->getUri() !== 'https://example.invalid/devices?limit=25&offset=50') {
     throw new RuntimeException('The device list request uses an unexpected URI.');
+}
+
+$version = getenv('COMPOSER_ROOT_VERSION') ?: '0';
+if (version_compare($version, '10.10.0', '>=')) {
+    $admin = (clone $configuration)->setUsername('admin')->setPassword('example');
+    $manager = new DeviceApi(config: $admin);
+    $rotation = $manager->rotateDeviceApiKeyRequest('desk');
+    if ($rotation->getHeaderLine('User-Agent') !== "OpenAPI-Generator/$version/PHP") {
+        throw new RuntimeException('The User-Agent must match the SDK version.');
+    }
+    $scopes = ['scopes' => ['whatsapp:read']];
+    $scoped = $manager->rotateDeviceApiKeyRequest('desk', new DeviceApiKeyRequest($scopes));
+    if ((string) $rotation->getBody() !== '' || !str_starts_with($rotation->getHeaderLine('Authorization'), 'Basic ')
+        || json_decode((string) $scoped->getBody(), true, flags: JSON_THROW_ON_ERROR) !== $scopes) {
+        throw new RuntimeException('Key rotation must send an empty body or the requested scopes.');
+    }
+    if ($manager->listDevicesRequest(25, 50, 'application/json')->getRequestTarget() !== '/devices?limit=25&offset=50'
+        || $manager->listDevicesRequest(25, 50, true)->getRequestTarget() !== '/devices?limit=25&offset=50&include_api_key_scopes=true') {
+        throw new RuntimeException('Invalid device list scope query.');
+    }
+
+    $key = (clone $configuration)->setAccessToken('gowa_dev_example');
+    $calls = new CallApi(config: $key);
+    foreach (['openCallVideoRequest' => '/call/video', 'openVoiceCallAudioRequest' => '/call/audio'] as $method => $path) {
+        $request = $calls->$method(call_id: 'call-1');
+        if ($request->getHeaderLine('Authorization') !== 'Bearer gowa_dev_example'
+            || $request->getRequestTarget() !== "$path?call_id=call-1"
+            || $calls->$method('desk', 'call-1')->getRequestTarget() !== "$path?device_id=desk&call_id=call-1") {
+            throw new RuntimeException("Invalid device or call ID for $path.");
+        }
+    }
+
+    $send = new SendApi(config: $key);
+    // The old video signature ended with duration, forwarding, reshare and the content type.
+    $legacy = array_fill(0, 23, null);
+    $legacy[9] = '12345';
+    $legacy[15] = 'https://example.invalid/video.mp4';
+    $legacy[19] = 86400;
+    $legacy[22] = 'multipart/form-data';
+    $body = (string) $send->sendVideoRequest(...$legacy)->getBody();
+    $note = $send->sendVideoRequest(phone: '12345', video_url: $legacy[15], as_note: true);
+    if (str_contains($body, 'name="as_note"') || !preg_match('/name="duration"\r\n(?:[^\r\n]+\r\n)*\r\n86400\r\n/', $body)
+        || !preg_match('/name="as_note"\r\n(?:[^\r\n]+\r\n)*\r\ntrue\r\n/', (string) $note->getBody())) {
+        throw new RuntimeException('Incorrect video duration or video note flag.');
+    }
 }
 
 if (method_exists(CallApi::class, 'controlCallMediaRequest')) {
