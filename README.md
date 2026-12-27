@@ -239,6 +239,7 @@ Class | Method | HTTP request | Description
 *DeviceApi* | [**devicePasskeyConfirm**](docs/Api/DeviceApi.md#devicepasskeyconfirm) | **POST** /devices/{device_id}/passkey/confirm | Confirm the passkey pairing code
 *DeviceApi* | [**devicePasskeyResponse**](docs/Api/DeviceApi.md#devicepasskeyresponse) | **POST** /devices/{device_id}/passkey/response | Submit the WebAuthn assertion for passkey pairing
 *DeviceApi* | [**devicePasskeyStatus**](docs/Api/DeviceApi.md#devicepasskeystatus) | **GET** /devices/{device_id}/passkey | Get pending passkey pairing state
+*DeviceApi* | [**generateDeviceApiKey**](docs/Api/DeviceApi.md#generatedeviceapikey) | **POST** /devices/{device_id}/api-key | Generate the first API key for a registered device
 *DeviceApi* | [**getDevice**](docs/Api/DeviceApi.md#getdevice) | **GET** /devices/{device_id} | Get device info
 *DeviceApi* | [**getDeviceProxy**](docs/Api/DeviceApi.md#getdeviceproxy) | **GET** /devices/{device_id}/proxy | Get device proxy
 *DeviceApi* | [**getDeviceStatus**](docs/Api/DeviceApi.md#getdevicestatus) | **GET** /devices/{device_id}/status | Get device connection status
@@ -247,8 +248,11 @@ Class | Method | HTTP request | Description
 *DeviceApi* | [**loginDevice**](docs/Api/DeviceApi.md#logindevice) | **GET** /devices/{device_id}/login | Login a device with QR code
 *DeviceApi* | [**loginDeviceWithCode**](docs/Api/DeviceApi.md#logindevicewithcode) | **POST** /devices/{device_id}/login/code | Login a device with pairing code
 *DeviceApi* | [**logoutDevice**](docs/Api/DeviceApi.md#logoutdevice) | **POST** /devices/{device_id}/logout | Logout device
+*DeviceApi* | [**openDeviceWebSocket**](docs/Api/DeviceApi.md#opendevicewebsocket) | **GET** /ws | Subscribe to one device&#39;s events over WebSocket
 *DeviceApi* | [**reconnectDevice**](docs/Api/DeviceApi.md#reconnectdevice) | **POST** /devices/{device_id}/reconnect | Reconnect device
 *DeviceApi* | [**removeDevice**](docs/Api/DeviceApi.md#removedevice) | **DELETE** /devices/{device_id} | Remove a device
+*DeviceApi* | [**revokeDeviceApiKey**](docs/Api/DeviceApi.md#revokedeviceapikey) | **DELETE** /devices/{device_id}/api-key | Revoke the device&#39;s API key and restore Basic Auth
+*DeviceApi* | [**rotateDeviceApiKey**](docs/Api/DeviceApi.md#rotatedeviceapikey) | **POST** /devices/{device_id}/api-key/rotate | Replace an active Device API key
 *DeviceApi* | [**setDeviceProxy**](docs/Api/DeviceApi.md#setdeviceproxy) | **PUT** /devices/{device_id}/proxy | Set device proxy
 *DeviceApi* | [**updateDeviceWebhook**](docs/Api/DeviceApi.md#updatedevicewebhook) | **PATCH** /devices/{device_id}/webhook | Set device webhook configuration
 *GroupApi* | [**addParticipantToGroup**](docs/Api/GroupApi.md#addparticipanttogroup) | **POST** /group/participants | Adding more participants to group
@@ -330,9 +334,11 @@ Class | Method | HTTP request | Description
 *UserApi* | [**userBusinessProfile**](docs/Api/UserApi.md#userbusinessprofile) | **GET** /user/business-profile | Get Business Profile Information
 *UserApi* | [**userChangeAbout**](docs/Api/UserApi.md#userchangeabout) | **POST** /user/about | Update profile About
 *UserApi* | [**userChangeAvatar**](docs/Api/UserApi.md#userchangeavatar) | **POST** /user/avatar | User Change Avatar
+*UserApi* | [**userChangePrivacy**](docs/Api/UserApi.md#userchangeprivacy) | **POST** /user/my/privacy | Change a privacy setting
 *UserApi* | [**userChangePushName**](docs/Api/UserApi.md#userchangepushname) | **POST** /user/pushname | User Change Push Name
 *UserApi* | [**userCheck**](docs/Api/UserApi.md#usercheck) | **GET** /user/check | Check if user is on WhatsApp
 *UserApi* | [**userInfo**](docs/Api/UserApi.md#userinfo) | **GET** /user/info | User Info
+*UserApi* | [**userLid**](docs/Api/UserApi.md#userlid) | **GET** /user/lid | Look up a contact&#39;s LID and phone number
 *UserApi* | [**userMyBlocklist**](docs/Api/UserApi.md#usermyblocklist) | **GET** /user/my/blocklist | Get the account&#39;s block list
 *UserApi* | [**userMyContacts**](docs/Api/UserApi.md#usermycontacts) | **GET** /user/my/contacts | List contacts
 *UserApi* | [**userMyContactsDetailed**](docs/Api/UserApi.md#usermycontactsdetailed) | **GET** /user/my/contacts/detailed | Get list of user contacts with every contact name separate
@@ -424,6 +430,7 @@ Class | Method | HTTP request | Description
 - [DeleteMessageRequest](docs/Model/DeleteMessageRequest.md)
 - [DeviceAddResponse](docs/Model/DeviceAddResponse.md)
 - [DeviceAddResponseResults](docs/Model/DeviceAddResponseResults.md)
+- [DeviceApiKeyRequest](docs/Model/DeviceApiKeyRequest.md)
 - [DeviceInfo](docs/Model/DeviceInfo.md)
 - [DeviceInfoResponse](docs/Model/DeviceInfoResponse.md)
 - [DeviceListResponse](docs/Model/DeviceListResponse.md)
@@ -449,6 +456,8 @@ Class | Method | HTTP request | Description
 - [ErrorUnauthorized](docs/Model/ErrorUnauthorized.md)
 - [FollowNewsletterRequest](docs/Model/FollowNewsletterRequest.md)
 - [ForwardMessageRequest](docs/Model/ForwardMessageRequest.md)
+- [GenerateDeviceApiKey200Response](docs/Model/GenerateDeviceApiKey200Response.md)
+- [GenerateDeviceApiKey200ResponseResults](docs/Model/GenerateDeviceApiKey200ResponseResults.md)
 - [GenericResponse](docs/Model/GenericResponse.md)
 - [GetDeviceProxy200Response](docs/Model/GetDeviceProxy200Response.md)
 - [GetGroupInviteLinkResponse](docs/Model/GetGroupInviteLinkResponse.md)
@@ -535,11 +544,14 @@ Class | Method | HTTP request | Description
 - [PollVoteResponseResults](docs/Model/PollVoteResponseResults.md)
 - [ReactMessageRequest](docs/Model/ReactMessageRequest.md)
 - [ReadMessageRequest](docs/Model/ReadMessageRequest.md)
+- [RejectCall504Response](docs/Model/RejectCall504Response.md)
 - [RejectCallRequest](docs/Model/RejectCallRequest.md)
 - [RejectGroupParticipantRequestRequest](docs/Model/RejectGroupParticipantRequestRequest.md)
 - [RequestChatHistoryRequest](docs/Model/RequestChatHistoryRequest.md)
 - [RequestChatHistoryResponse](docs/Model/RequestChatHistoryResponse.md)
 - [RequestChatHistoryResponseResults](docs/Model/RequestChatHistoryResponseResults.md)
+- [RevokeDeviceApiKey200Response](docs/Model/RevokeDeviceApiKey200Response.md)
+- [RevokeDeviceApiKey200ResponseResults](docs/Model/RevokeDeviceApiKey200ResponseResults.md)
 - [RevokeMessageRequest](docs/Model/RevokeMessageRequest.md)
 - [Schedule](docs/Model/Schedule.md)
 - [ScheduleListResponse](docs/Model/ScheduleListResponse.md)
@@ -577,6 +589,7 @@ Class | Method | HTTP request | Description
 - [UserAvatarResponse](docs/Model/UserAvatarResponse.md)
 - [UserAvatarResponseResults](docs/Model/UserAvatarResponseResults.md)
 - [UserChangeAboutRequest](docs/Model/UserChangeAboutRequest.md)
+- [UserChangePrivacyRequest](docs/Model/UserChangePrivacyRequest.md)
 - [UserChangePushNameRequest](docs/Model/UserChangePushNameRequest.md)
 - [UserCheckResponse](docs/Model/UserCheckResponse.md)
 - [UserCheckResponseResults](docs/Model/UserCheckResponseResults.md)
@@ -586,12 +599,16 @@ Class | Method | HTTP request | Description
 - [UserInfoResponseResults](docs/Model/UserInfoResponseResults.md)
 - [UserInfoResponseResultsDataInner](docs/Model/UserInfoResponseResultsDataInner.md)
 - [UserInfoResponseResultsDataInnerDevicesInner](docs/Model/UserInfoResponseResultsDataInnerDevicesInner.md)
+- [UserLIDResponse](docs/Model/UserLIDResponse.md)
+- [UserLIDResponseResults](docs/Model/UserLIDResponseResults.md)
 - [UserMyGroupItem](docs/Model/UserMyGroupItem.md)
 - [UserPrivacyResponse](docs/Model/UserPrivacyResponse.md)
 - [UserPrivacyResponseResults](docs/Model/UserPrivacyResponseResults.md)
 - [UserSubscribePresence200Response](docs/Model/UserSubscribePresence200Response.md)
 - [UserSubscribePresence200ResponseResults](docs/Model/UserSubscribePresence200ResponseResults.md)
 - [UserSubscribePresenceRequest](docs/Model/UserSubscribePresenceRequest.md)
+- [VoiceCallDetails](docs/Model/VoiceCallDetails.md)
+- [VoiceCallDetailsMedia](docs/Model/VoiceCallDetailsMedia.md)
 - [VoiceCallResponse](docs/Model/VoiceCallResponse.md)
 - [VoiceCallResponseResults](docs/Model/VoiceCallResponseResults.md)
 - [VoteInPollRequest](docs/Model/VoteInPollRequest.md)
@@ -604,6 +621,10 @@ Authentication schemes defined for the API:
 ### basicAuth
 
 - **Type**: HTTP basic authentication
+
+### deviceBearer
+
+- **Type**: Bearer authentication (Device API key)
 
 ## Tests
 
@@ -622,6 +643,6 @@ vendor/bin/phpunit
 
 This PHP package is automatically generated by the [OpenAPI Generator](https://openapi-generator.tech) project:
 
-- API version: `10.9.0`
+- API version: `10.10.0`
     - Generator version: `7.27.0`
 - Build package: `org.openapitools.codegen.languages.PhpClientCodegen`

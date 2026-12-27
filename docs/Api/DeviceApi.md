@@ -11,6 +11,7 @@ All URIs are relative to http://localhost:3000, except if the operation defines 
 | [**devicePasskeyConfirm()**](DeviceApi.md#devicePasskeyConfirm) | **POST** /devices/{device_id}/passkey/confirm | Confirm the passkey pairing code |
 | [**devicePasskeyResponse()**](DeviceApi.md#devicePasskeyResponse) | **POST** /devices/{device_id}/passkey/response | Submit the WebAuthn assertion for passkey pairing |
 | [**devicePasskeyStatus()**](DeviceApi.md#devicePasskeyStatus) | **GET** /devices/{device_id}/passkey | Get pending passkey pairing state |
+| [**generateDeviceApiKey()**](DeviceApi.md#generateDeviceApiKey) | **POST** /devices/{device_id}/api-key | Generate the first API key for a registered device |
 | [**getDevice()**](DeviceApi.md#getDevice) | **GET** /devices/{device_id} | Get device info |
 | [**getDeviceProxy()**](DeviceApi.md#getDeviceProxy) | **GET** /devices/{device_id}/proxy | Get device proxy |
 | [**getDeviceStatus()**](DeviceApi.md#getDeviceStatus) | **GET** /devices/{device_id}/status | Get device connection status |
@@ -19,8 +20,11 @@ All URIs are relative to http://localhost:3000, except if the operation defines 
 | [**loginDevice()**](DeviceApi.md#loginDevice) | **GET** /devices/{device_id}/login | Login a device with QR code |
 | [**loginDeviceWithCode()**](DeviceApi.md#loginDeviceWithCode) | **POST** /devices/{device_id}/login/code | Login a device with pairing code |
 | [**logoutDevice()**](DeviceApi.md#logoutDevice) | **POST** /devices/{device_id}/logout | Logout device |
+| [**openDeviceWebSocket()**](DeviceApi.md#openDeviceWebSocket) | **GET** /ws | Subscribe to one device&#39;s events over WebSocket |
 | [**reconnectDevice()**](DeviceApi.md#reconnectDevice) | **POST** /devices/{device_id}/reconnect | Reconnect device |
 | [**removeDevice()**](DeviceApi.md#removeDevice) | **DELETE** /devices/{device_id} | Remove a device |
+| [**revokeDeviceApiKey()**](DeviceApi.md#revokeDeviceApiKey) | **DELETE** /devices/{device_id}/api-key | Revoke the device&#39;s API key and restore Basic Auth |
+| [**rotateDeviceApiKey()**](DeviceApi.md#rotateDeviceApiKey) | **POST** /devices/{device_id}/api-key/rotate | Replace an active Device API key |
 | [**setDeviceProxy()**](DeviceApi.md#setDeviceProxy) | **PUT** /devices/{device_id}/proxy | Set device proxy |
 | [**updateDeviceWebhook()**](DeviceApi.md#updateDeviceWebhook) | **PATCH** /devices/{device_id}/webhook | Set device webhook configuration |
 
@@ -173,6 +177,9 @@ $config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
               ->setUsername('YOUR_USERNAME')
               ->setPassword('YOUR_PASSWORD');
 
+// Configure Bearer (Device API key) authorization: deviceBearer
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()->setAccessToken('YOUR_ACCESS_TOKEN');
+
 
 $apiInstance = new SdkWhatsappWebMultiDevice\Api\DeviceApi(
     // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
@@ -202,7 +209,7 @@ try {
 
 ### Authorization
 
-[basicAuth](../../README.md#basicAuth)
+[basicAuth](../../README.md#basicAuth), [deviceBearer](../../README.md#deviceBearer)
 
 ### HTTP request headers
 
@@ -235,6 +242,9 @@ $config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
               ->setUsername('YOUR_USERNAME')
               ->setPassword('YOUR_PASSWORD');
 
+// Configure Bearer (Device API key) authorization: deviceBearer
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()->setAccessToken('YOUR_ACCESS_TOKEN');
+
 
 $apiInstance = new SdkWhatsappWebMultiDevice\Api\DeviceApi(
     // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
@@ -266,7 +276,7 @@ try {
 
 ### Authorization
 
-[basicAuth](../../README.md#basicAuth)
+[basicAuth](../../README.md#basicAuth), [deviceBearer](../../README.md#deviceBearer)
 
 ### HTTP request headers
 
@@ -299,6 +309,9 @@ $config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
               ->setUsername('YOUR_USERNAME')
               ->setPassword('YOUR_PASSWORD');
 
+// Configure Bearer (Device API key) authorization: deviceBearer
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()->setAccessToken('YOUR_ACCESS_TOKEN');
+
 
 $apiInstance = new SdkWhatsappWebMultiDevice\Api\DeviceApi(
     // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
@@ -328,11 +341,75 @@ try {
 
 ### Authorization
 
-[basicAuth](../../README.md#basicAuth)
+[basicAuth](../../README.md#basicAuth), [deviceBearer](../../README.md#deviceBearer)
 
 ### HTTP request headers
 
 - **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `generateDeviceApiKey()`
+
+```php
+generateDeviceApiKey($device_id, $device_api_key_request): \SdkWhatsappWebMultiDevice\Model\GenerateDeviceApiKey200Response
+```
+
+Generate the first API key for a registered device
+
+Requires a nonempty username and password for every APP_BASIC_AUTH account and APP_STATICS_REQUIRE_AUTH=true. One key can be active per device. GOWA stores the key hash and scopes in the application database. Generation disconnects existing WebSockets for this slot and requires signed /statics URLs across the server. Logout keeps the key. Deleting the slot removes it.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure HTTP basic authorization: basicAuth
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
+              ->setUsername('YOUR_USERNAME')
+              ->setPassword('YOUR_PASSWORD');
+
+
+$apiInstance = new SdkWhatsappWebMultiDevice\Api\DeviceApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$device_id = sales-1; // string | Exact registered device ID.
+$device_api_key_request = new \SdkWhatsappWebMultiDevice\Model\DeviceApiKeyRequest(); // \SdkWhatsappWebMultiDevice\Model\DeviceApiKeyRequest
+
+try {
+    $result = $apiInstance->generateDeviceApiKey($device_id, $device_api_key_request);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling DeviceApi->generateDeviceApiKey: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **device_id** | **string**| Exact registered device ID. | |
+| **device_api_key_request** | [**\SdkWhatsappWebMultiDevice\Model\DeviceApiKeyRequest**](../Model/DeviceApiKeyRequest.md)|  | |
+
+### Return type
+
+[**\SdkWhatsappWebMultiDevice\Model\GenerateDeviceApiKey200Response**](../Model/GenerateDeviceApiKey200Response.md)
+
+### Authorization
+
+[basicAuth](../../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
 - **Accept**: `application/json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
@@ -360,6 +437,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 $config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
               ->setUsername('YOUR_USERNAME')
               ->setPassword('YOUR_PASSWORD');
+
+// Configure Bearer (Device API key) authorization: deviceBearer
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()->setAccessToken('YOUR_ACCESS_TOKEN');
 
 
 $apiInstance = new SdkWhatsappWebMultiDevice\Api\DeviceApi(
@@ -390,7 +470,7 @@ try {
 
 ### Authorization
 
-[basicAuth](../../README.md#basicAuth)
+[basicAuth](../../README.md#basicAuth), [deviceBearer](../../README.md#deviceBearer)
 
 ### HTTP request headers
 
@@ -485,6 +565,9 @@ $config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
               ->setUsername('YOUR_USERNAME')
               ->setPassword('YOUR_PASSWORD');
 
+// Configure Bearer (Device API key) authorization: deviceBearer
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()->setAccessToken('YOUR_ACCESS_TOKEN');
+
 
 $apiInstance = new SdkWhatsappWebMultiDevice\Api\DeviceApi(
     // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
@@ -514,7 +597,7 @@ try {
 
 ### Authorization
 
-[basicAuth](../../README.md#basicAuth)
+[basicAuth](../../README.md#basicAuth), [deviceBearer](../../README.md#deviceBearer)
 
 ### HTTP request headers
 
@@ -590,7 +673,7 @@ try {
 ## `listDevices()`
 
 ```php
-listDevices($limit, $offset): \SdkWhatsappWebMultiDevice\Model\DeviceListResponse
+listDevices($limit, $offset, $include_api_key_scopes): \SdkWhatsappWebMultiDevice\Model\DeviceListResponse
 ```
 
 List registered devices
@@ -618,9 +701,10 @@ $apiInstance = new SdkWhatsappWebMultiDevice\Api\DeviceApi(
 );
 $limit = 0; // int | Maximum number of matching items to return. Omit it or send 0 to return every item from `offset` onwards.
 $offset = 0; // int | Number of matching items to skip.
+$include_api_key_scopes = True; // bool | Set to true to include `api_key_scopes` for slots with an active key. Other device responses omit this field.
 
 try {
-    $result = $apiInstance->listDevices($limit, $offset);
+    $result = $apiInstance->listDevices($limit, $offset, $include_api_key_scopes);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling DeviceApi->listDevices: ', $e->getMessage(), PHP_EOL;
@@ -633,6 +717,7 @@ try {
 | ------------- | ------------- | ------------- | ------------- |
 | **limit** | **int**| Maximum number of matching items to return. Omit it or send 0 to return every item from &#x60;offset&#x60; onwards. | [optional] [default to 0] |
 | **offset** | **int**| Number of matching items to skip. | [optional] [default to 0] |
+| **include_api_key_scopes** | **bool**| Set to true to include &#x60;api_key_scopes&#x60; for slots with an active key. Other device responses omit this field. | [optional] |
 
 ### Return type
 
@@ -659,7 +744,7 @@ loginDevice($device_id): \SdkWhatsappWebMultiDevice\Model\DeviceLoginResponse
 
 Login a device with QR code
 
-Start QR pairing for a specific device slot and return a link to the QR image to scan.
+Start QR pairing for a specific device slot and return a link to the QR image to scan. While any Device API key is active, fetch the signed qr_link using the same Authorization header. Treat it as a pairing credential.
 
 ### Example
 
@@ -672,6 +757,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 $config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
               ->setUsername('YOUR_USERNAME')
               ->setPassword('YOUR_PASSWORD');
+
+// Configure Bearer (Device API key) authorization: deviceBearer
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()->setAccessToken('YOUR_ACCESS_TOKEN');
 
 
 $apiInstance = new SdkWhatsappWebMultiDevice\Api\DeviceApi(
@@ -702,7 +790,7 @@ try {
 
 ### Authorization
 
-[basicAuth](../../README.md#basicAuth)
+[basicAuth](../../README.md#basicAuth), [deviceBearer](../../README.md#deviceBearer)
 
 ### HTTP request headers
 
@@ -735,6 +823,9 @@ $config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
               ->setUsername('YOUR_USERNAME')
               ->setPassword('YOUR_PASSWORD');
 
+// Configure Bearer (Device API key) authorization: deviceBearer
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()->setAccessToken('YOUR_ACCESS_TOKEN');
+
 
 $apiInstance = new SdkWhatsappWebMultiDevice\Api\DeviceApi(
     // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
@@ -766,7 +857,7 @@ try {
 
 ### Authorization
 
-[basicAuth](../../README.md#basicAuth)
+[basicAuth](../../README.md#basicAuth), [deviceBearer](../../README.md#deviceBearer)
 
 ### HTTP request headers
 
@@ -799,6 +890,9 @@ $config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
               ->setUsername('YOUR_USERNAME')
               ->setPassword('YOUR_PASSWORD');
 
+// Configure Bearer (Device API key) authorization: deviceBearer
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()->setAccessToken('YOUR_ACCESS_TOKEN');
+
 
 $apiInstance = new SdkWhatsappWebMultiDevice\Api\DeviceApi(
     // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
@@ -828,12 +922,78 @@ try {
 
 ### Authorization
 
-[basicAuth](../../README.md#basicAuth)
+[basicAuth](../../README.md#basicAuth), [deviceBearer](../../README.md#deviceBearer)
 
 ### HTTP request headers
 
 - **Content-Type**: Not defined
 - **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `openDeviceWebSocket()`
+
+```php
+openDeviceWebSocket($device_id, $events)
+```
+
+Subscribe to one device's events over WebSocket
+
+Use a WebSocket client for this upgrade. A Device API key selects its own slot. With Basic Auth, include the exact device_id to receive events. FETCH_DEVICES replies only to the requester with the selected slot. For Device API keys, device.qr and passkey notifications also require whatsapp:session. GOWA omits payload.raw even with events=*.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure HTTP basic authorization: basicAuth
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
+              ->setUsername('YOUR_USERNAME')
+              ->setPassword('YOUR_PASSWORD');
+
+// Configure Bearer (Device API key) authorization: deviceBearer
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()->setAccessToken('YOUR_ACCESS_TOKEN');
+
+
+$apiInstance = new SdkWhatsappWebMultiDevice\Api\DeviceApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$device_id = 'device_id_example'; // string | Exact slot ID for Basic Auth. A Device API key also accepts a JID resolving to its own slot.
+$events = message,message.ack; // string | Comma-separated webhook event names or * for all permitted WEBHOOK_EVENT frames.
+
+try {
+    $apiInstance->openDeviceWebSocket($device_id, $events);
+} catch (Exception $e) {
+    echo 'Exception when calling DeviceApi->openDeviceWebSocket: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **device_id** | **string**| Exact slot ID for Basic Auth. A Device API key also accepts a JID resolving to its own slot. | [optional] |
+| **events** | **string**| Comma-separated webhook event names or * for all permitted WEBHOOK_EVENT frames. | [optional] |
+
+### Return type
+
+void (empty response body)
+
+### Authorization
+
+[basicAuth](../../README.md#basicAuth), [deviceBearer](../../README.md#deviceBearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: Not defined
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -860,6 +1020,9 @@ require_once(__DIR__ . '/vendor/autoload.php');
 $config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
               ->setUsername('YOUR_USERNAME')
               ->setPassword('YOUR_PASSWORD');
+
+// Configure Bearer (Device API key) authorization: deviceBearer
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()->setAccessToken('YOUR_ACCESS_TOKEN');
 
 
 $apiInstance = new SdkWhatsappWebMultiDevice\Api\DeviceApi(
@@ -890,7 +1053,7 @@ try {
 
 ### Authorization
 
-[basicAuth](../../README.md#basicAuth)
+[basicAuth](../../README.md#basicAuth), [deviceBearer](../../README.md#deviceBearer)
 
 ### HTTP request headers
 
@@ -909,7 +1072,7 @@ removeDevice($device_id): \SdkWhatsappWebMultiDevice\Model\GenericResponse
 
 Remove a device
 
-Remove a device slot from the server. This also logs it out of WhatsApp and clears its session and chat data. To log out while keeping the slot, use the logout endpoint instead.
+Remove a device slot from the server. This also logs it out of WhatsApp and clears its session and the chat data of the account it is paired with. A device that was logged out first can keep that account's chat data. To log out while keeping the slot, use the logout endpoint instead.
 
 ### Example
 
@@ -957,6 +1120,132 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `revokeDeviceApiKey()`
+
+```php
+revokeDeviceApiKey($device_id): \SdkWhatsappWebMultiDevice\Model\RevokeDeviceApiKey200Response
+```
+
+Revoke the device's API key and restore Basic Auth
+
+Disconnects existing WebSockets for this device. Basic Auth and applicable MCP OAuth grants regain access immediately. To keep the device protected when replacing a leaked key, rotate it instead.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure HTTP basic authorization: basicAuth
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
+              ->setUsername('YOUR_USERNAME')
+              ->setPassword('YOUR_PASSWORD');
+
+
+$apiInstance = new SdkWhatsappWebMultiDevice\Api\DeviceApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$device_id = sales-1; // string | Exact registered device ID.
+
+try {
+    $result = $apiInstance->revokeDeviceApiKey($device_id);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling DeviceApi->revokeDeviceApiKey: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **device_id** | **string**| Exact registered device ID. | |
+
+### Return type
+
+[**\SdkWhatsappWebMultiDevice\Model\RevokeDeviceApiKey200Response**](../Model/RevokeDeviceApiKey200Response.md)
+
+### Authorization
+
+[basicAuth](../../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `rotateDeviceApiKey()`
+
+```php
+rotateDeviceApiKey($device_id, $device_api_key_request): \SdkWhatsappWebMultiDevice\Model\GenerateDeviceApiKey200Response
+```
+
+Replace an active Device API key
+
+Omit the body to keep the current scopes. Supply a complete scopes array to replace them. The old key becomes invalid immediately and existing WebSockets for this device disconnect.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure HTTP basic authorization: basicAuth
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
+              ->setUsername('YOUR_USERNAME')
+              ->setPassword('YOUR_PASSWORD');
+
+
+$apiInstance = new SdkWhatsappWebMultiDevice\Api\DeviceApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$device_id = sales-1; // string | Exact registered device ID.
+$device_api_key_request = new \SdkWhatsappWebMultiDevice\Model\DeviceApiKeyRequest(); // \SdkWhatsappWebMultiDevice\Model\DeviceApiKeyRequest
+
+try {
+    $result = $apiInstance->rotateDeviceApiKey($device_id, $device_api_key_request);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling DeviceApi->rotateDeviceApiKey: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **device_id** | **string**| Exact registered device ID. | |
+| **device_api_key_request** | [**\SdkWhatsappWebMultiDevice\Model\DeviceApiKeyRequest**](../Model/DeviceApiKeyRequest.md)|  | [optional] |
+
+### Return type
+
+[**\SdkWhatsappWebMultiDevice\Model\GenerateDeviceApiKey200Response**](../Model/GenerateDeviceApiKey200Response.md)
+
+### Authorization
+
+[basicAuth](../../README.md#basicAuth)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
 - **Accept**: `application/json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)

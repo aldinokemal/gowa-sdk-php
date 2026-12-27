@@ -18,5 +18,6 @@ Name | Type | Description | Notes
 **received_frames** | **int** | Decoded audio frames delivered after acceptance |
 **received_video_frames** | **int** | Received H.264 access units. This count does not confirm browser decoding or display. | [optional]
 **audio_detected** | **bool** | A sample exceeded 1% of full scale. Background noise can also trigger this. |
+**details** | [**\SdkWhatsappWebMultiDevice\Model\VoiceCallDetails**](VoiceCallDetails.md) |  | [optional]
 
 [[Back to Model list]](../../README.md#models) [[Back to API list]](../../README.md#endpoints) [[Back to README]](../../README.md)

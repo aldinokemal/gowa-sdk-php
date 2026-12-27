@@ -95,17 +95,11 @@ Per-device variant of the Chatwoot webhook: configure each device's Chatwoot inb
 require_once(__DIR__ . '/vendor/autoload.php');
 
 
-// Configure HTTP basic authorization: basicAuth
-$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
-              ->setUsername('YOUR_USERNAME')
-              ->setPassword('YOUR_PASSWORD');
-
 
 $apiInstance = new SdkWhatsappWebMultiDevice\Api\ChatwootApi(
     // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
     // This is optional, `GuzzleHttp\Client` will be used as default.
-    new GuzzleHttp\Client(),
-    $config
+    new GuzzleHttp\Client()
 );
 $device_id = 'device_id_example'; // string | Device ID (or WhatsApp JID) the webhook is bound to
 $body = array('key' => new \stdClass); // object
@@ -130,7 +124,7 @@ void (empty response body)
 
 ### Authorization
 
-[basicAuth](../../README.md#basicAuth)
+No authorization required
 
 ### HTTP request headers
 
@@ -275,7 +269,7 @@ chatwootSyncHistory($chatwoot_sync_history_request): \SdkWhatsappWebMultiDevice\
 
 Sync message history to Chatwoot
 
-Initiates a background sync of WhatsApp message history to Chatwoot. Messages from the configured number of days will be imported. This endpoint requires CHATWOOT_ENABLED=true in configuration.
+Initiates a background sync of WhatsApp message history to Chatwoot. Messages from the configured number of days will be imported. This endpoint requires CHATWOOT_ENABLED=true in configuration. A device with an active Device API key cannot be synced manually.
 
 ### Example
 
@@ -337,7 +331,7 @@ chatwootSyncStatus($device_id): \SdkWhatsappWebMultiDevice\Model\ChatwootSyncSta
 
 Get Chatwoot sync progress
 
-Returns the current sync progress for a device
+Returns the current sync progress for a device without a Device API key.
 
 ### Example
 
@@ -472,17 +466,11 @@ Receives webhook events from Chatwoot and sends messages to WhatsApp. Configure 
 require_once(__DIR__ . '/vendor/autoload.php');
 
 
-// Configure HTTP basic authorization: basicAuth
-$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
-              ->setUsername('YOUR_USERNAME')
-              ->setPassword('YOUR_PASSWORD');
-
 
 $apiInstance = new SdkWhatsappWebMultiDevice\Api\ChatwootApi(
     // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
     // This is optional, `GuzzleHttp\Client` will be used as default.
-    new GuzzleHttp\Client(),
-    $config
+    new GuzzleHttp\Client()
 );
 $x_chatwoot_signature = 'x_chatwoot_signature_example'; // string | Chatwoot signature: sha256=<hex HMAC-SHA256 of \"<timestamp>.<raw body>\" keyed with the webhook secret>
 $x_chatwoot_timestamp = 'x_chatwoot_timestamp_example'; // string | Unix time (seconds) the webhook was signed at
@@ -511,7 +499,7 @@ void (empty response body)
 
 ### Authorization
 
-[basicAuth](../../README.md#basicAuth)
+No authorization required
 
 ### HTTP request headers
 
