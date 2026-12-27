@@ -159,7 +159,11 @@ jobs:
             --output "$generator"
           printf '%s  %s\n' "$generator_sha256" "$generator" | sha256sum --check
 
+          # Earlier tags shipped with the generator's default User-Agent.
+          ua_version=1.0.0
+          if printf '%s\n' 10.10.0 "${SDK_TAG#v}" | sort -V -C; then ua_version=${SDK_TAG#v}; fi
           java -jar "$generator" generate --generator-name php --library guzzle \
+            --http-user-agent "OpenAPI-Generator/$ua_version/PHP" \
             --input-spec gowa-source/docs/openapi.yaml --output "$generated" \
             --git-host github.com --git-user-id aldinokemal --git-repo-id gowa-sdk-php \
             --additional-properties "invokerPackage=SdkWhatsappWebMultiDevice,packageName=SdkWhatsappWebMultiDevice,composerPackageName=$COMPOSER_PACKAGE"
@@ -167,6 +171,7 @@ jobs:
           php .github/scripts/fix-send-multipart.php "$generated"
           php .github/scripts/fix-chat-arguments.php "$generated"
           php .github/scripts/fix-group-arguments.php "$generated"
+          php .github/scripts/fix-device-arguments.php "$generated"
 
       - name: Verify the PHP SDK
         if: steps.source.outputs.already_published != 'true' && steps.source.outputs.skip_release != 'true'

@@ -1,12 +1,7 @@
 # GOWA PHP SDK
 
-This API is used for sending whatsapp via API.
-
-Device scoping:
-- Send `X-Device-Id` on all device-scoped REST calls.
-- WebSocket: connect to `/ws?device_id=<id>`.
-
-
+For devices without a key, use the server's authentication settings and select
+the device with `X-Device-Id` on REST requests or `/ws?device_id=<id>` on WebSockets.
 
 ## Installation & Usage
 
@@ -25,6 +20,23 @@ composer require aldinokemal/gowa-sdk-php
 The Composer package moved from `aldinokemal/sdk-php-whatsapp-web-multidevice`. The PHP namespace remains `SdkWhatsappWebMultiDevice`. Remove the old package requirement and any custom repository for it when migrating. Use named arguments for media send methods if your code used positional arguments with the old development package. New API options changed the generated argument order.
 
 From OpenAPI 10.9.0, `addParticipantToGroup()` takes an optional idempotency key before the body. Calls in the old order still work.
+
+## Device API keys and video notes in OpenAPI 10.10.0
+
+Once published, install this version with `composer require aldinokemal/gowa-sdk-php:10.10.0`.
+
+Use Basic Auth for administration. Call `$devices->listDevices(include_api_key_scopes: true)`
+to include each active key's permissions. For WhatsApp operations on a keyed device,
+pass the key to `$config->setAccessToken($deviceKey)`. The key selects the device.
+Never put it in a URL.
+
+The audio and video upgrade builders keep the order `($device_id, $call_id)`.
+With a key, you can omit the device by using `call_id: $callId`.
+
+Use administrator Basic Auth for `GET /app/info`. Device keys cannot access
+this route. Check `results.video_note` before using `as_note: true` in
+`sendVideo()`. Existing positional calls to `listDevices()` and `sendVideo()`
+can still end with the content type.
 
 ## Chat labels and notifications in OpenAPI 10.7.0
 
