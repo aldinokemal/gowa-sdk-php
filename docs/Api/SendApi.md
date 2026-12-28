@@ -25,6 +25,7 @@ All URIs are relative to http://localhost:3000, except if the operation defines 
 | [**sendFile()**](SendApi.md#sendFile) | **POST** /send/file | Send File |
 | [**sendImage()**](SendApi.md#sendImage) | **POST** /send/image | Send Image |
 | [**sendInteractive()**](SendApi.md#sendInteractive) | **POST** /send/interactive | Send an experimental interactive message |
+| [**sendInteractiveReply()**](SendApi.md#sendInteractiveReply) | **POST** /send/interactive-reply | Answer a received list, buttons, template or native-flow message (experimental) |
 | [**sendLink()**](SendApi.md#sendLink) | **POST** /send/link | Send Link |
 | [**sendLocation()**](SendApi.md#sendLocation) | **POST** /send/location | Send Location |
 | [**sendMessage()**](SendApi.md#sendMessage) | **POST** /send/message | Send Message |
@@ -1390,7 +1391,7 @@ sendInteractive($interactive_send_request, $x_device_id, $idempotency_key): \Sdk
 
 Send an experimental interactive message
 
-Immediate-only REST send for native-flow buttons, selection lists, location requests, and carousels. Not supported by scheduled sends or MCP. Uses an unofficial protocol; API success does not guarantee recipient rendering or delivery. Accepts individual user or group recipients only. Provide either buttons or cards. Overall HTTP body limits also apply.
+Send native-flow buttons, selection lists, location requests or carousels immediately over REST or with the MCP tool `whatsapp_send` and `type: \"interactive\"`. Scheduling is unsupported. This unofficial protocol does not guarantee delivery or rendering. Choose an individual or group recipient and supply either buttons or cards. The HTTP body size limit still applies.
 
 ### Example
 
@@ -1431,6 +1432,75 @@ try {
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
 | **interactive_send_request** | [**\SdkWhatsappWebMultiDevice\Model\InteractiveSendRequest**](../Model/InteractiveSendRequest.md)|  | |
+| **x_device_id** | **string**| Device API keys select their slot automatically. Explicit selectors must resolve to that slot. For Basic Auth, specify a device when multiple devices are registered. The only registered device is the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space. | [optional] |
+| **idempotency_key** | **string**| Omit this header or send it once. For compatibility, one empty value counts as omitted and identical nonempty values count as one key. Conflicting values or repeated empty headers return 400 INVALID_IDEMPOTENCY_KEY. Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable ASCII characters) and the sending account, so a repeat with the same key returns the first send&#39;s &#x60;message_id&#x60; without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour memory window returns 409 IDEMPOTENCY_KEY_REUSED. Remembered in memory for 24 hours and, with chat storage on, in the message history. For scheduled sends, the key is scoped to the device slot. Repeating the key for the same recipient returns the original &#x60;schedule_id&#x60; and times while the schedule is retained, even after a restart or cancellation. Changing the recipient returns 409 IDEMPOTENCY_KEY_REUSED. Use a fresh key for each new schedule. | [optional] |
+
+### Return type
+
+[**\SdkWhatsappWebMultiDevice\Model\SendResponse**](../Model/SendResponse.md)
+
+### Authorization
+
+[basicAuth](../../README.md#basicAuth), [deviceBearer](../../README.md#deviceBearer)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+[[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
+[[Back to Model list]](../../README.md#models)
+[[Back to README]](../../README.md)
+
+## `sendInteractiveReply()`
+
+```php
+sendInteractiveReply($send_interactive_reply_request, $x_device_id, $idempotency_key): \SdkWhatsappWebMultiDevice\Model\SendResponse
+```
+
+Answer a received list, buttons, template or native-flow message (experimental)
+
+Submit a selection to a WhatsApp bot. This experimental REST endpoint sends immediately. Scheduling and MCP are unsupported. A successful response confirms submission only. The bot may ignore the choice.  The original message must be stored for the sending device in the recipient's chat. The reply quotes its stored text and inherits the chat's disappearing-message timer. Retry with the same Idempotency-Key to retrieve a completed send even if the original menu has since been deleted.  For quick replies, use the webhook button’s reply_kind as kind. Use list for a row, buttons for a reply button, template for a template button or native_flow for a version 3 native-flow response. For quick_reply and single_select, a nonempty string in params_json.id takes precedence over selected_id. The final params_json object must fit within 8192 UTF-8 bytes.  The contributor verified list replies against a live bot. The buttons, template and native_flow replies have only been tested with local message fixtures.
+
+### Example
+
+```php
+<?php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+// Configure HTTP basic authorization: basicAuth
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()
+              ->setUsername('YOUR_USERNAME')
+              ->setPassword('YOUR_PASSWORD');
+
+// Configure Bearer (Device API key) authorization: deviceBearer
+$config = SdkWhatsappWebMultiDevice\Configuration::getDefaultConfiguration()->setAccessToken('YOUR_ACCESS_TOKEN');
+
+
+$apiInstance = new SdkWhatsappWebMultiDevice\Api\SendApi(
+    // If you want use custom http client, pass your client which implements `GuzzleHttp\ClientInterface`.
+    // This is optional, `GuzzleHttp\Client` will be used as default.
+    new GuzzleHttp\Client(),
+    $config
+);
+$send_interactive_reply_request = {"phone":"6281234567890","reply_message_id":"3EB0B430B6F8F1D0E053AC120E0A9E5C","kind":"list","selected_id":"2","title":"Sales","description":"Quotes and orders"}; // \SdkWhatsappWebMultiDevice\Model\SendInteractiveReplyRequest
+$x_device_id = my-device-id; // string | Device API keys select their slot automatically. Explicit selectors must resolve to that slot. For Basic Auth, specify a device when multiple devices are registered. The only registered device is the default. The header takes precedence over the `device_id` query parameter. Use `%20` for a space and `%2B` for a plus in both the header and query. A raw `+` in the header means a space on existing REST routes and a literal plus on `/send/blasts` and its subroutes. Query strings always interpret a raw `+` as a space.
+$idempotency_key = order-1042-confirmation; // string | Omit this header or send it once. For compatibility, one empty value counts as omitted and identical nonempty values count as one key. Conflicting values or repeated empty headers return 400 INVALID_IDEMPOTENCY_KEY. Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable ASCII characters) and the sending account, so a repeat with the same key returns the first send's `message_id` without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour memory window returns 409 IDEMPOTENCY_KEY_REUSED. Remembered in memory for 24 hours and, with chat storage on, in the message history. For scheduled sends, the key is scoped to the device slot. Repeating the key for the same recipient returns the original `schedule_id` and times while the schedule is retained, even after a restart or cancellation. Changing the recipient returns 409 IDEMPOTENCY_KEY_REUSED. Use a fresh key for each new schedule.
+
+try {
+    $result = $apiInstance->sendInteractiveReply($send_interactive_reply_request, $x_device_id, $idempotency_key);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling SendApi->sendInteractiveReply: ', $e->getMessage(), PHP_EOL;
+}
+```
+
+### Parameters
+
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **send_interactive_reply_request** | [**\SdkWhatsappWebMultiDevice\Model\SendInteractiveReplyRequest**](../Model/SendInteractiveReplyRequest.md)|  | |
 | **x_device_id** | **string**| Device API keys select their slot automatically. Explicit selectors must resolve to that slot. For Basic Auth, specify a device when multiple devices are registered. The only registered device is the default. The header takes precedence over the &#x60;device_id&#x60; query parameter. Use &#x60;%20&#x60; for a space and &#x60;%2B&#x60; for a plus in both the header and query. A raw &#x60;+&#x60; in the header means a space on existing REST routes and a literal plus on &#x60;/send/blasts&#x60; and its subroutes. Query strings always interpret a raw &#x60;+&#x60; as a space. | [optional] |
 | **idempotency_key** | **string**| Omit this header or send it once. For compatibility, one empty value counts as omitted and identical nonempty values count as one key. Conflicting values or repeated empty headers return 400 INVALID_IDEMPOTENCY_KEY. Makes an immediate send safe to repeat. GOWA derives the WhatsApp message id from the key (1-255 printable ASCII characters) and the sending account, so a repeat with the same key returns the first send&#39;s &#x60;message_id&#x60; without sending again. The id is not the key itself. Reusing a key for a send to a different recipient within the 24-hour memory window returns 409 IDEMPOTENCY_KEY_REUSED. Remembered in memory for 24 hours and, with chat storage on, in the message history. For scheduled sends, the key is scoped to the device slot. Repeating the key for the same recipient returns the original &#x60;schedule_id&#x60; and times while the schedule is retained, even after a restart or cancellation. Changing the recipient returns 409 IDEMPOTENCY_KEY_REUSED. Use a fresh key for each new schedule. | [optional] |
 

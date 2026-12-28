@@ -376,6 +376,8 @@ reactMessage($message_id, $x_device_id, $react_message_request): \SdkWhatsappWeb
 
 Send reaction to message
 
+Send an empty emoji to remove your reaction. In a channel, the message must be among its latest 100.
+
 ### Example
 
 ```php
@@ -853,7 +855,7 @@ voteInPoll($message_id, $vote_in_poll_request, $x_device_id): \SdkWhatsappWebMul
 
 Vote in a poll
 
-Use the original poll ID and the same chat. The selected account needs the stored poll, its options and its encryption secret. For a group poll created with a phone number, GOWA checks the current group addressing mode before voting. The response contains the new vote message ID.
+Use the original poll ID and the same chat. The selected account needs the stored poll, its options and its encryption secret. For a group poll created with a phone number, GOWA checks the current group addressing mode before voting. The response contains the new vote message ID. Voting in a channel poll is not supported.
 
 ### Example
 
