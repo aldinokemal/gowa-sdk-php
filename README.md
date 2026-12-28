@@ -21,9 +21,41 @@ The Composer package moved from `aldinokemal/sdk-php-whatsapp-web-multidevice`. 
 
 From OpenAPI 10.9.0, `addParticipantToGroup()` takes an optional idempotency key before the body. Calls in the old order still work.
 
+## Interactive replies and Chatwoot signatures in OpenAPI 10.11.0
+
+Once published, install this version with `composer require aldinokemal/gowa-sdk-php:10.11.0`.
+
+To answer a list stored in the same chat on the selected device, pass the
+request body first, then the device ID and an optional idempotency key.
+Device keys need both `whatsapp:read` and `whatsapp:send`.
+
+```php
+$reply = new \SdkWhatsappWebMultiDevice\Model\SendInteractiveReplyRequest([
+    'phone' => $phone,
+    'reply_message_id' => $menuMessageId,
+    'kind' => 'list',
+    'selected_id' => $rowId,
+    'title' => $rowTitle,
+]);
+$response = $send->sendInteractiveReply($reply, 'sales', $idempotencyKey);
+```
+
+This experimental method sends immediately. A successful response confirms
+submission. The bot may still ignore the selection. On HTTP 503 with
+`RECIPIENT_LOOKUP_FAILED`, retry with backoff and the same idempotency key.
+
+GOWA measures reply fields in UTF-8 bytes. Use `strlen()` to check sizes.
+For `native_flow`, pass `params_json` as a JSON object encoded as a string.
+The final object must fit in 8192 bytes, including any ID GOWA adds.
+
+In `ChatwootUpsertDeviceConfigRequest`, set `sign_msg` to `true` to prefix
+agent replies with the agent's name. Set `sign_delimiter` to the text between
+the name and the reply. Omit either field to keep its device setting or pass
+`null` to restore the global default for that field.
+
 ## Device API keys and video notes in OpenAPI 10.10.0
 
-Once published, install this version with `composer require aldinokemal/gowa-sdk-php:10.10.0`.
+Install this version with `composer require aldinokemal/gowa-sdk-php:10.10.0`.
 
 Use Basic Auth for administration. Call `$devices->listDevices(include_api_key_scopes: true)`
 to include each active key's permissions. For WhatsApp operations on a keyed device,
