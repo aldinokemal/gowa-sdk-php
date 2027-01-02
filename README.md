@@ -21,6 +21,15 @@ The Composer package moved from `aldinokemal/sdk-php-whatsapp-web-multidevice`. 
 
 From OpenAPI 10.9.0, `addParticipantToGroup()` takes an optional idempotency key before the body. Calls in the old order still work.
 
+## Group statuses in OpenAPI 10.12.0
+
+Check `results.group_status` in `GET /app/info` before posting a group status.
+Older servers ignore `as_group_status` and send an ordinary group message.
+Use the group JID as `phone`. For text, set `'as_group_status' => true` in the
+`SendMessageRequest` model. For media, pass `as_group_status: true` to
+`sendImage()` or `sendVideo()`. Leave `as_note` unset for a video status.
+Existing positional calls can still end with the content type.
+
 ## Interactive replies and Chatwoot signatures in OpenAPI 10.11.0
 
 Once published, install this version with `composer require aldinokemal/gowa-sdk-php:10.11.0`.

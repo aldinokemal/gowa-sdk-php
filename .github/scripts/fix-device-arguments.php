@@ -44,3 +44,18 @@ replaceGenerated("$api/SendApi.php", $marker, <<<'CODE'
         }
 
 CODE . "\n" . $marker);
+
+// OpenAPI 10.12 adds a flag where callers previously supplied the content type.
+if (str_contains(file_get_contents("$api/SendApi.php"), '$as_group_status')) {
+    foreach (['image' => 'sendImage', 'video' => 'sendVideo'] as $type => $method) {
+        $marker = "        \$resourcePath = '/send/$type';";
+        $guard = <<<CODE
+        if (in_array(\$as_group_status, self::contentTypes['$method'], true)) {
+            \$contentType = \$as_group_status;
+            \$as_group_status = null;
+        }
+
+CODE;
+        replaceGenerated("$api/SendApi.php", $marker, $guard . "\n" . $marker);
+    }
+}

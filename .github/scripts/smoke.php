@@ -68,9 +68,40 @@ if (version_compare($version, '10.10.0', '>=')) {
     $legacy[22] = 'multipart/form-data';
     $body = (string) $send->sendVideoRequest(...$legacy)->getBody();
     $note = $send->sendVideoRequest(phone: '12345', video_url: $legacy[15], as_note: true);
-    if (str_contains($body, 'name="as_note"') || !preg_match('/name="duration"\r\n(?:[^\r\n]+\r\n)*\r\n86400\r\n/', $body)
+    if (str_contains($body, 'name="as_note"') || str_contains($body, 'name="as_group_status"')
+        || !preg_match('/name="duration"\r\n(?:[^\r\n]+\r\n)*\r\n86400\r\n/', $body)
         || !preg_match('/name="as_note"\r\n(?:[^\r\n]+\r\n)*\r\ntrue\r\n/', (string) $note->getBody())) {
         throw new RuntimeException('Incorrect video duration or video note flag.');
+    }
+}
+
+if (version_compare($version, '10.12.0', '>=')) {
+    $send = new SendApi(config: $configuration);
+    $group = '120363025246125486@g.us';
+    // Image and video used to take the content type at positions 22 and 24.
+    $image = array_fill(0, 22, null);
+    $image[9] = $group;
+    $image[15] = 'https://example.invalid/image.jpg';
+    $image[21] = 'multipart/form-data';
+    $video = $image;
+    $video[15] = 'https://example.invalid/video.mp4';
+    $video[21] = null;
+    $video[22] = true;
+    $video[23] = 'multipart/form-data';
+
+    foreach ([
+        [$send->sendImageRequest(...$image), false, false],
+        [$send->sendVideoRequest(...$video), false, true],
+        [$send->sendImageRequest(phone: $group, image_url: $image[15], as_group_status: true), true, false],
+        [$send->sendVideoRequest(phone: $group, video_url: $video[15], as_group_status: true), true, false],
+    ] as [$request, $status, $note]) {
+        $body = (string) $request->getBody();
+        foreach (['as_group_status' => $status, 'as_note' => $note] as $field => $expected) {
+            preg_match_all('/name="' . $field . '"\r\n(?:[^\r\n]+\r\n)*\r\n([^\r\n]*)/', $body, $matches);
+            if ($matches[1] !== ($expected ? ['true'] : [])) {
+                throw new RuntimeException("Unexpected $field in " . $request->getRequestTarget());
+            }
+        }
     }
 }
 
