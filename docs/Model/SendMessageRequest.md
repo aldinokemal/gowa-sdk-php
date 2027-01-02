@@ -17,9 +17,10 @@ Name | Type | Description | Notes
 **is_forwarded** | **bool** | Whether this is a forwarded message | [optional]
 **duration** | **int** | Disappearing message duration in seconds. Allowed values: 0 (no expiry), 86400 (24h), 604800 (7d), 7776000 (90d). | [optional]
 **mentions** | **string[]** | List of phone numbers to mention (ghost mentions - no @ required in message text). Use special keyword \&quot;@everyone\&quot; to mention all group participants. | [optional]
-**background_color** | **string** | Background color for text sent to status@broadcast only. | [optional]
-**text_color** | **string** | Text color for status@broadcast only. | [optional]
-**font** | **string** | Text status font. Only valid for status@broadcast. | [optional]
-**allow_reshare** | **bool** | Show the reshare button to status viewers. Requires &#x60;phone&#x60; to be &#x60;status@broadcast&#x60;; GOWA rejects the field for any other recipient. | [optional]
+**background_color** | **string** | Background color of a text status. Requires &#x60;phone&#x60; to be &#x60;status@broadcast&#x60; or &#x60;as_group_status&#x60;. | [optional]
+**text_color** | **string** | Text color of a text status. Requires &#x60;phone&#x60; to be &#x60;status@broadcast&#x60; or &#x60;as_group_status&#x60;. | [optional]
+**font** | **string** | Font of a text status. Requires &#x60;phone&#x60; to be &#x60;status@broadcast&#x60; or &#x60;as_group_status&#x60;. | [optional]
+**allow_reshare** | **bool** | Show the reshare button to status viewers. Requires &#x60;phone&#x60; to be &#x60;status@broadcast&#x60; or &#x60;as_group_status&#x60;; GOWA rejects the field for an ordinary message. | [optional]
+**as_group_status** | **bool** | Post as a status of the group in &#x60;phone&#x60; instead of a chat message. Only members of that group can see it, and it expires after 24 hours. Requires a group JID and cannot be combined with &#x60;duration&#x60; or &#x60;reply_message_id&#x60;. In a group where only admins can send messages, the account must be an admin. Otherwise GOWA answers 403 with &#x60;GROUP_ADMIN_REQUIRED&#x60;. Check &#x60;group_status&#x60; in &#x60;/app/info&#x60; first; older servers ignore this field and send an ordinary message to the group. | [optional]
 
 [[Back to Model list]](../../README.md#models) [[Back to API list]](../../README.md#endpoints) [[Back to README]](../../README.md)

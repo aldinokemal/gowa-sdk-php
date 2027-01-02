@@ -15,7 +15,7 @@ Name | Type | Description | Notes
 **reactions** | [**\SdkWhatsappWebMultiDevice\Model\ChatReaction[]**](ChatReaction.md) | Emoji reactions attached to this message | [optional]
 **call_metadata** | **string** | JSON string with call details when media_type is &#x60;call&#x60;. Omitted when not applicable (matches Go json omitempty). | [optional]
 **referral_metadata** | **string** | JSON string with Meta Ads referral/attribution details when the message originated from a Click-to-WhatsApp ad. Omitted when not applicable (matches Go json omitempty). | [optional]
-**context_metadata** | **string** | JSON string containing the replied-to message ID when reply context is known. Captured from live, sent, and history-sync messages. Omitted when no reply context is available, including older stored rows until they are reingested with context. | [optional]
+**context_metadata** | **string** | JSON string containing the replied-to message ID when reply context is known, &#x60;\&quot;is_group_status\&quot;:true&#x60; for a status posted to the group, and &#x60;association&#x60; (&#x60;{type, parent_id}&#x60;) when the message belongs to another one, such as a motion photo&#39;s clip or an HD copy. Captured from live, sent, and history-sync messages. Omitted when none applies, including older stored rows until they are reingested with context. | [optional]
 **filename** | **string** | Original filename for media messages | [optional]
 **url** | **string** | Media file URL | [optional]
 **file_length** | **int** | File size in bytes for media messages | [optional]

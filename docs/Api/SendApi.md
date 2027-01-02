@@ -1283,7 +1283,7 @@ try {
 ## `sendImage()`
 
 ```php
-sendImage($x_device_id, $idempotency_key, $scheduled_at, $timezone, $recurrence, $weekdays, $day_of_month, $end_at, $occurrence_limit, $phone, $caption, $mentions, $reply_message_id, $view_once, $image, $image_url, $compress, $hd, $duration, $is_forwarded, $allow_reshare): \SdkWhatsappWebMultiDevice\Model\SendResponse
+sendImage($x_device_id, $idempotency_key, $scheduled_at, $timezone, $recurrence, $weekdays, $day_of_month, $end_at, $occurrence_limit, $phone, $caption, $mentions, $reply_message_id, $view_once, $image, $image_url, $compress, $hd, $duration, $is_forwarded, $allow_reshare, $as_group_status): \SdkWhatsappWebMultiDevice\Model\SendResponse
 ```
 
 Send Image
@@ -1330,10 +1330,11 @@ $compress = True; // bool | Compress image
 $hd = True; // bool | Send a high-definition image rendition (maximum edge 2560px). Overrides compress when true.
 $duration = 56; // int | Disappearing message duration in seconds. Allowed values: 0 (no expiry), 86400 (24h), 604800 (7d), 7776000 (90d).
 $is_forwarded = True; // bool | Whether this is a forwarded message
-$allow_reshare = True; // bool | Show the reshare button to status viewers. Requires `phone` to be `status@broadcast`; GOWA rejects the field for any other recipient.
+$allow_reshare = True; // bool | Show the reshare button to status viewers. Requires `phone` to be `status@broadcast` or `as_group_status`; GOWA rejects the field for an ordinary message.
+$as_group_status = True; // bool | Post as a status of the group in `phone` instead of a chat message. Only members of that group can see it, and it expires after 24 hours. Requires a group JID and cannot be combined with `duration`, `reply_message_id` or `view_once`. In a group where only admins can send messages, the account must be an admin. Otherwise GOWA answers 403 with `GROUP_ADMIN_REQUIRED`. Check `group_status` in `/app/info` first; older servers ignore this field and send an ordinary message to the group.
 
 try {
-    $result = $apiInstance->sendImage($x_device_id, $idempotency_key, $scheduled_at, $timezone, $recurrence, $weekdays, $day_of_month, $end_at, $occurrence_limit, $phone, $caption, $mentions, $reply_message_id, $view_once, $image, $image_url, $compress, $hd, $duration, $is_forwarded, $allow_reshare);
+    $result = $apiInstance->sendImage($x_device_id, $idempotency_key, $scheduled_at, $timezone, $recurrence, $weekdays, $day_of_month, $end_at, $occurrence_limit, $phone, $caption, $mentions, $reply_message_id, $view_once, $image, $image_url, $compress, $hd, $duration, $is_forwarded, $allow_reshare, $as_group_status);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling SendApi->sendImage: ', $e->getMessage(), PHP_EOL;
@@ -1364,7 +1365,8 @@ try {
 | **hd** | **bool**| Send a high-definition image rendition (maximum edge 2560px). Overrides compress when true. | [optional] |
 | **duration** | **int**| Disappearing message duration in seconds. Allowed values: 0 (no expiry), 86400 (24h), 604800 (7d), 7776000 (90d). | [optional] |
 | **is_forwarded** | **bool**| Whether this is a forwarded message | [optional] |
-| **allow_reshare** | **bool**| Show the reshare button to status viewers. Requires &#x60;phone&#x60; to be &#x60;status@broadcast&#x60;; GOWA rejects the field for any other recipient. | [optional] |
+| **allow_reshare** | **bool**| Show the reshare button to status viewers. Requires &#x60;phone&#x60; to be &#x60;status@broadcast&#x60; or &#x60;as_group_status&#x60;; GOWA rejects the field for an ordinary message. | [optional] |
+| **as_group_status** | **bool**| Post as a status of the group in &#x60;phone&#x60; instead of a chat message. Only members of that group can see it, and it expires after 24 hours. Requires a group JID and cannot be combined with &#x60;duration&#x60;, &#x60;reply_message_id&#x60; or &#x60;view_once&#x60;. In a group where only admins can send messages, the account must be an admin. Otherwise GOWA answers 403 with &#x60;GROUP_ADMIN_REQUIRED&#x60;. Check &#x60;group_status&#x60; in &#x60;/app/info&#x60; first; older servers ignore this field and send an ordinary message to the group. | [optional] |
 
 ### Return type
 
@@ -1665,7 +1667,7 @@ sendMessage($x_device_id, $idempotency_key, $send_message_request): \SdkWhatsapp
 
 Send Message
 
-Send text to a phone or chat. Only text sent to status@broadcast accepts background_color, text_color and font.
+Send text to a phone or chat. Only a status (phone status@broadcast or as_group_status) accepts background_color, text_color and font.
 
 ### Example
 
@@ -1956,7 +1958,7 @@ try {
 ## `sendVideo()`
 
 ```php
-sendVideo($x_device_id, $idempotency_key, $scheduled_at, $timezone, $recurrence, $weekdays, $day_of_month, $end_at, $occurrence_limit, $phone, $caption, $mentions, $reply_message_id, $view_once, $video, $video_url, $compress, $hd, $gif_playback, $duration, $is_forwarded, $allow_reshare, $as_note): \SdkWhatsappWebMultiDevice\Model\SendResponse
+sendVideo($x_device_id, $idempotency_key, $scheduled_at, $timezone, $recurrence, $weekdays, $day_of_month, $end_at, $occurrence_limit, $phone, $caption, $mentions, $reply_message_id, $view_once, $video, $video_url, $compress, $hd, $gif_playback, $duration, $is_forwarded, $allow_reshare, $as_note, $as_group_status): \SdkWhatsappWebMultiDevice\Model\SendResponse
 ```
 
 Send Video
@@ -2004,11 +2006,12 @@ $hd = True; // bool | Send an H.264 8-bit YUV 4:2:0 high-definition video rendit
 $gif_playback = True; // bool | Display video as GIF (looping, silent, autoplay)
 $duration = 56; // int | Disappearing message duration in seconds. Allowed values: 0 (no expiry), 86400 (24h), 604800 (7d), 7776000 (90d).
 $is_forwarded = True; // bool | Whether this is a forwarded message
-$allow_reshare = True; // bool | Show the reshare button to status viewers. Requires `phone` to be `status@broadcast`; GOWA rejects the field for any other recipient.
+$allow_reshare = True; // bool | Show the reshare button to status viewers. Requires `phone` to be `status@broadcast` or `as_group_status`; GOWA rejects the field for an ordinary message.
 $as_note = True; // bool | Send as a round video note. Cannot be combined with `caption`, `view_once` or `gif_playback`, or sent to a channel or `status@broadcast`. Check `video_note` in `/app/info` first; older servers ignore this field and send a regular video.
+$as_group_status = True; // bool | Post as a status of the group in `phone` instead of a chat message. Only members of that group can see it, and it expires after 24 hours. Requires a group JID and cannot be combined with `duration`, `reply_message_id`, `view_once` or `as_note`. In a group where only admins can send messages, the account must be an admin. Otherwise GOWA answers 403 with `GROUP_ADMIN_REQUIRED`. Check `group_status` in `/app/info` first; older servers ignore this field and send an ordinary message to the group.
 
 try {
-    $result = $apiInstance->sendVideo($x_device_id, $idempotency_key, $scheduled_at, $timezone, $recurrence, $weekdays, $day_of_month, $end_at, $occurrence_limit, $phone, $caption, $mentions, $reply_message_id, $view_once, $video, $video_url, $compress, $hd, $gif_playback, $duration, $is_forwarded, $allow_reshare, $as_note);
+    $result = $apiInstance->sendVideo($x_device_id, $idempotency_key, $scheduled_at, $timezone, $recurrence, $weekdays, $day_of_month, $end_at, $occurrence_limit, $phone, $caption, $mentions, $reply_message_id, $view_once, $video, $video_url, $compress, $hd, $gif_playback, $duration, $is_forwarded, $allow_reshare, $as_note, $as_group_status);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling SendApi->sendVideo: ', $e->getMessage(), PHP_EOL;
@@ -2040,8 +2043,9 @@ try {
 | **gif_playback** | **bool**| Display video as GIF (looping, silent, autoplay) | [optional] |
 | **duration** | **int**| Disappearing message duration in seconds. Allowed values: 0 (no expiry), 86400 (24h), 604800 (7d), 7776000 (90d). | [optional] |
 | **is_forwarded** | **bool**| Whether this is a forwarded message | [optional] |
-| **allow_reshare** | **bool**| Show the reshare button to status viewers. Requires &#x60;phone&#x60; to be &#x60;status@broadcast&#x60;; GOWA rejects the field for any other recipient. | [optional] |
+| **allow_reshare** | **bool**| Show the reshare button to status viewers. Requires &#x60;phone&#x60; to be &#x60;status@broadcast&#x60; or &#x60;as_group_status&#x60;; GOWA rejects the field for an ordinary message. | [optional] |
 | **as_note** | **bool**| Send as a round video note. Cannot be combined with &#x60;caption&#x60;, &#x60;view_once&#x60; or &#x60;gif_playback&#x60;, or sent to a channel or &#x60;status@broadcast&#x60;. Check &#x60;video_note&#x60; in &#x60;/app/info&#x60; first; older servers ignore this field and send a regular video. | [optional] |
+| **as_group_status** | **bool**| Post as a status of the group in &#x60;phone&#x60; instead of a chat message. Only members of that group can see it, and it expires after 24 hours. Requires a group JID and cannot be combined with &#x60;duration&#x60;, &#x60;reply_message_id&#x60;, &#x60;view_once&#x60; or &#x60;as_note&#x60;. In a group where only admins can send messages, the account must be an admin. Otherwise GOWA answers 403 with &#x60;GROUP_ADMIN_REQUIRED&#x60;. Check &#x60;group_status&#x60; in &#x60;/app/info&#x60; first; older servers ignore this field and send an ordinary message to the group. | [optional] |
 
 ### Return type
 

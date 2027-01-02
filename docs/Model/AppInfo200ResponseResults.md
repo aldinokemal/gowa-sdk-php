@@ -21,6 +21,7 @@ Name | Type | Description | Notes
 **delete_chat** | **bool** | Supports deleting a chat and its local history. | [optional]
 **privacy_update** | **bool** | Supports changing privacy settings with POST /user/my/privacy. | [optional]
 **video_note** | **bool** | Supports &#x60;as_note&#x60; on POST /send/video. | [optional]
+**group_status** | **bool** | Supports &#x60;as_group_status&#x60; on POST /send/message, /send/image and /send/video. | [optional]
 **status_styling** | **bool** | Supports colors and fonts for text statuses. | [optional]
 **custom_link_preview** | **bool** | Supports custom titles, descriptions and thumbnail URLs. | [optional]
 **blast_sends** | **bool** | Whether the REST Blast endpoints are available. Use this to enable Blast in the dashboard. | [optional]
